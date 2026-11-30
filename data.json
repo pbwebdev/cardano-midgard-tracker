@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-11-29T15:19:44.524Z",
+  "fetchedAt": "2026-11-30T18:48:57.734Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 25,
     "forks_count": 11,
-    "open_issues_count": 216
+    "open_issues_count": 240
   },
   "languages": {
     "Aiken": 359544,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "5d0c77aa986f80356ce7e4b1ac8ca2a956a27af6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5d0c77aa986f80356ce7e4b1ac8ca2a956a27af6",
-      "message": "Eliminate tx-queue poll stalls and keep a warm reusable commit worker",
+      "sha": "58ae1449f7cd8a7c259d74941dcbc278b6367d7d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/58ae1449f7cd8a7c259d74941dcbc278b6367d7d",
+      "message": "perf: deliver Wave 3 Tier 2 optimizations (#986-#995)\n\n- #987: Remove bogus selectedTxCount * 32 commit-tx size cap and duplicate plan re-iterations\n- #988: Remove CML WASM crossings from midgard-validation/src\n- #989: Add === fast path to isMidgardConsensusProfile and zero-hex commit DA sizing\n- #990: Add byte-aware and idle-worker-aware submit-check-pool dispatch\n- #991: Skip redundant Phase B redeemer re-audit on normal txs and make value-and-mint zero-alloc for ADA-only txs\n- #992: Converge POST /tx/evaluate in 1 round on unchanged drafts and add chunked getTxStatuses to lucid-midgard\n- #993: Memoize decodeTransactionMaterial, parallelize watcher root builds, drop double DA unwrap/re-encode, and index withdrawal detectors\n- #994: Batch N+1 member locking and unnest bulk inserts in preparePendingSubmission\n- #995: Add synchronous currentDurableRoot(), drop unused native MPF pathHydration/uniquePaths work, and make Rust generated_bytes O(1)\n- #986: Cache pending withdrawal outrefs and follower write gate applied view, and combine checkViewAndLockGate into one CTE",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T04:42:15Z"
+      "authorDate": "2026-11-30T18:39:43Z"
     },
     {
-      "sha": "2fce7372021e46de2f0444ffe3229249c54c07be",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2fce7372021e46de2f0444ffe3229249c54c07be",
-      "message": "Parallelize watcher, fault-proof, and import-check Plutus replay",
+      "sha": "87742f9ba60af0a44689ebd951bf5afc74d06443",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/87742f9ba60af0a44689ebd951bf5afc74d06443",
+      "message": "Accelerate Wave 2 validation, commit, DA, HTTP, and peer-sync pipelines\n\n- Route admission Phase B, commit Phase B, and parallel /tx/evaluate directly to the native Rust EvalPool; shrink ValidationPool to import-check sizing; share Rc AST and cached cost models with zero-discharge non-strict evaluation in uplc-evaluator\n- Cache Phase A validated candidates across submit-check -> tx-queue (omitting duplicate txCbor copies over IPC), remove duplicate consensus validation, and dispatch immediately on idle submit-check workers\n- Add 12-precondition clean own-block fast path in l1-follower recompute (single-query DB verification), prebuild own DA payloads outside the write gate, make /tx/evaluate read MempoolLedgerCache lock-free, and wake DA/commit fibers on L1 head changes\n- Delete vestigial transactionsMpf/rawTxRoot, batch commit Phase A, parallelize LedgerValue.read and microtask-batch workerLedger.readNodes, cache commit witness context, and raise default block ex-units budget to 100x\n- Eliminate redundant Postgres roundtrips (adaptive 0ms idle linger, single-query claimBatchLease, drop nested SAVEPOINTs, partial mempool indexes, unified tx-status), add HTTP zstd/gzip JSON compression, unify keepAliveTimeout, raise default rate limits, and cut lucid-midgard RTTs\n- Default DA payload envelope to zstd with zero-copy Buffer views, replace watcher O(N^2) stream framing with shared da-stream-codec, add BoundedChunkTransferCache with chunk-hash memoization, add committee_da_payloads.payload_cbor bytea storage, parallelize chunk fetches, and optimize l2-peer protocol + zstd tx forwarding\n- Fix strict tsc issues exposed across midgard-validation and midgard-node",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T04:42:03Z"
+      "authorDate": "2026-11-30T14:28:15Z"
     },
     {
-      "sha": "8ffd4f3eacf5e0da0bcb4cb0b75d7980571ec192",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8ffd4f3eacf5e0da0bcb4cb0b75d7980571ec192",
-      "message": "Remove unused checks and modules from the watcher, committee and tools\n\n- watcher: delete the state-queue snapshot and rule-bundle barrels,\n  blockAtLeastDepth, watcherProofObjectiveRecorded and\n  assertWatcherCanonicalRetentionWindow, which only its own tamper\n  tests called.\n- da-committee-node: drop the second poll-interval guard in the\n  availability response loop (the adopted owner's configuration is\n  already bounded when it is parsed), the pollIntervalCapMs field that\n  fed it, and a helper that restated the retry policy.\n- node-tools: delete the devnet child status channel, which nothing\n  started, and the native block admission marker that no caller\n  checked.\n\nPrune the lint baseline of sites that no longer exist and drop a\nmodule-size exception for a file that is now under the ceiling.",
+      "sha": "d8e300d5d29c40e2dbcbe6729db5e1c35f259c21",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d8e300d5d29c40e2dbcbe6729db5e1c35f259c21",
+      "message": "Size the commitment hold for the builds the worker makes\n\nThe hold budget counted a block's events once per step-down pass (up to\n15 for a full block) and its transactions three times. The step-down\nplanner is gone: the worker builds a block once, and builds once more\nonly after rejecting a lone transaction the DA frame refuses.\n\nThe budget now counts the work COMMIT_HOLD_MAX_BUILDS (2) times, and\ncommitDaFrameStepDownPassBound is deleted with its file. Holds get\nshorter: 8,000 transactions with 500 pending events ask for 550 s where\nthey asked for 1,035 s (clipped to the 900 s ceiling). A scope whose\nholds time out still doubles its budget, twice at most.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T22:10:38Z"
+      "authorDate": "2026-11-30T02:41:03Z"
     },
     {
-      "sha": "278660d3a9d84d9b103f734236632b72fda65eb3",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/278660d3a9d84d9b103f734236632b72fda65eb3",
-      "message": "Trim fault-proof test scaffolding and dead source\n\nTests:\n- Remove 2,467 side-effect imports from 205 test files. They loaded\n  modules the test already reaches through its named imports.\n- Stop writing record and evidence dumps from the family history\n  tests: nothing read the files. prepareFamilyHistory and\n  recordFamilyTransaction lose their records parameter.\n- Replace sixteen copies of the direct-walk bounds assertion with one\n  shared expectWithinBounds.\n- Delete tests that pin a spec table, a census or a constant, unused\n  test-support exports and debug print gates.\n\nSource, with no caller: the ADA-only carriage output module,\nresolvePublicationProofChunks, inspectSignedWorkflowTransaction,\nspendsProofMaterial, publishedContentDigest and one unused action\ntype.",
+      "sha": "80f083ab04909b5ac24116ccc229f563202133bf",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/80f083ab04909b5ac24116ccc229f563202133bf",
+      "message": "Stop re-hashing every transaction when an own block lands\n\napplyOwnBlocks inserted a landed own block's transactions through\ninsertTxsValidatedNative, which decoded and hashed each payload to check\nit against its id. The entries come from the node's own block journal,\nand the audit-blocks-immutable command makes the same check on demand.\n\nThe landing now uses insertTxs. The strict insert, its check, its two\ntests and the fixture only they used are deleted, and the fork simulator\nno longer needs to mock the strict insert away.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T22:10:17Z"
+      "authorDate": "2026-11-30T02:40:55Z"
     },
     {
-      "sha": "b772796308c738a7c880e9c808014344d1b97cc6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b772796308c738a7c880e9c808014344d1b97cc6",
-      "message": "Cut repeated work from node admission and commit, and delete dead code\n\nThroughput:\n- Loading claimed payloads no longer recomputes the full-transaction\n  hash of every row it reads back. The hash is computed and stored at\n  admission, and the node does not defend against hand-edited rows.\n- The commit planner reads a transaction's declared ex-units from the\n  redeemer preimage alone instead of decoding the whole transaction.\n- The reserved-admission writer no longer fills its outcome array with\n  placeholder conflict errors before overwriting every slot.\n- Five indexes that duplicate a primary key or a wider index are gone\n  from the schema, so each insert maintains fewer of them. The schema\n  checksum changes: an existing devnet database must be recreated.\n\nRemoved, with no production caller:\n- The DA frame step-down of the commit selection and its event-frame\n  helper. Commit DA sizing moved to planAdditiveCommitDa in a1e6619fe\n  and left the step-down running only under its own tests.\n- TxAdmissionsDB admit, tryInsert, touchDuplicate and claimBatch. Tests\n  now admit and claim through the production path\n  (admitReservedBatch, claimBatchLease and loadClaimedPayloads) by way\n  of one helper, tests/helpers/tx-admissions.ts.\n- The 'backfill' submit source, seven single-use gauge wrappers, about\n  25 unused exports, six re-export barrels and four duplicate package\n  scripts.\n- The check for a missing forced-validation slot mapping in the commit\n  worker: the field is now required by the worker input type.\n- Normalisation of the retry backoff bounds, which config validation\n  already guarantees are positive integers in order.\n\nTests: remove side-effect imports that load nothing a test needs, and\ntests that pin source text, export lists or constants.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T22:09:54Z"
+      "sha": "eaa040d0f0c90b1dbb9696722e28b1ef24575011",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/eaa040d0f0c90b1dbb9696722e28b1ef24575011",
+      "message": "Merge pull request #970 from Anastasia-Labs/cut/obvious-wins\n\nRemove dead code, duplicate helpers and low-value tests across the workspace",
+      "authorName": "colll78",
+      "authorDate": "2026-11-30T00:29:21Z"
     },
     {
-      "sha": "9f8b3cc4a69b5b544c2bb1d9c4a34c84810be87d",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9f8b3cc4a69b5b544c2bb1d9c4a34c84810be87d",
-      "message": "Drop redundant work on the validation path and dead library code\n\nThroughput:\n- Phase A no longer re-checks the consensus profile for every\n  transaction. The profile is validated once, when the deployment\n  identity is parsed.\n- Phase B reads spent outrefs through a view of the candidate state\n  instead of copying the set for each transaction.\n- The fault-evidence envelope decoder no longer verifies a native\n  transaction a second time after decoding it.\n\nDead code, with no production caller:\n- core: capability-parity and bounded-blob modules.\n- sdk: escape-hatch module, the double-spend inclusion-args and\n  step-cancel schemas, unsignedInitializationTx.\n- test-support: chain-fixture, witness-fixture and recovery-scenarios,\n  which no test used.\n\nTests: remove side-effect imports that load nothing a test needs, and\ntests that pin an export list or a constant.",
+      "sha": "16634c8dfed689867066024567aca0173f2c1649",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/16634c8dfed689867066024567aca0173f2c1649",
+      "message": "Drop dead native-sync options, a dead DA notice branch and test repeats\n\nThe native chain-sync supervisor has one caller, which passes a single\nintersection and a stream operation. Take that one intersection directly\nand delete the candidate-list parser with its bound, duplicate and\norigin-last checks, MAX_INTERSECTIONS, the one-variant NativeOperation\ntype and the always-false operation check at the acceptance boundary.\nThe wire messages and digest formats are unchanged.\n\nDelete the unmeasured \"fits\" branch of commitDaFrameNoticeForOutcome\nand its test: the only fitting caller runs after a complete measured\nbound. Measure the commit DA upper bound by putting the counts in the\nheader given to the sizing helper, rather than rebuilding them from the\nbody and copying the payload a second time.\n\nInline two single-caller helpers (the fake node handler's take() with\nits never-used defaults and guards, and spentOutputScriptSources). Run\nthe generic checkFamilyRoleOrder refusal cases once rather than for\nevery family, and drop two test assertions that only restate the code.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T22:09:24Z"
+      "authorDate": "2026-11-29T22:29:14Z"
     },
     {
-      "sha": "76ee88528a5de6208f3fb5d6132b97079a34491e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/76ee88528a5de6208f3fb5d6132b97079a34491e",
-      "message": "Remove repo-tooling tests that pin lists, counts and absent strings\n\nThese tests failed only when someone edited a list or a constant, never\nwhen a script misbehaved: censuses of workflow inputs, counts of\nenforcement tags, a check that a retired record kind stays absent, and\nassertions that repeat the table they read.\n\nThe behaviour tests of the same scripts stay.",
+      "sha": "60b9d9f1948e413dc38ea1261e509062543775c6",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/60b9d9f1948e413dc38ea1261e509062543775c6",
+      "message": "Drop redundant fit checks and repeated work in fault-proof helpers\n\nexpectWithinEmulatorLimits held each signed transaction to the emulator's size and execution-unit limits just before it was submitted. The vitest setup file van-rossem-submit-guard.ts already applies the same three bounds, and the publication target, on every Emulator.submitTx, so these checks could never be the line that fails. The helper is deleted, along with its hooks in the fabricated-deposit and -withdrawal tests and the copies inline in the retention and bootstrap tests. The onSigned option of submitFabricatedFamilyInit had no other caller and goes too.\n\nCode left without a reader is removed: doubleWithdrawStepLabel, withdrawnInputStepLabel, the export on MintAuthorizationStepIndex and StrangerScene, UnreadableItem and readItem in purposeScriptHashes, the fabricated blueprintTitle and referenceOutRef in the invalid-range ledger-rules test, two redundant satisfies clauses, and two stale doc passages. purposeScriptHashes now returns null on any error: nothing in its try can throw except the decoders.\n\nRepeated work is folded:\n- resolveFabricatedCliContracts builds one Lucid instead of up to four.\n- The invalid-range inclusion fixture decodes its transaction once.\n- sameJson compares the stable JSON strings without hashing them.\n- committedInclusions computes each id, source CBOR and proof once.\n- Two forced-transaction fixtures stop materializing a transaction a second time.\n\nResults, ordering and error cases are unchanged. The fabricated-family, history, ledger-rules, forced-replay, inclusion, direct-purpose and workflow-identity tests touched or reached by the change still pass.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T22:09:24Z"
+      "authorDate": "2026-11-29T22:05:16Z"
     },
     {
-      "sha": "5ffb72214e1982195bb24c3c01e7b719278e7190",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5ffb72214e1982195bb24c3c01e7b719278e7190",
-      "message": "Eliminate per-call native addon stat, deduplicate ScriptContext helpers, and drop intermediate Vec allocs",
+      "sha": "b22701720eed5fdd78ee01ef5aec42fe3df84541",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b22701720eed5fdd78ee01ef5aec42fe3df84541",
+      "message": "Remove the remaining side-effect imports in node-tools\n\nThe node-tools CLI entry and two command facades still carried twelve side-effect imports left over from the module split: cli-runtime, submit-l2-transfer and reference-scripts from midgard-node, the finalize-summary and stress-corpus facades, and the facades' own part imports. Every module these lines named is either imported by name somewhere else or not used at startup. The only lines kept are the eight registration imports in index.ts and the first line of index.registration-3.ts to -8.ts, which load dotenv, register the commands and parse argv.\n\nWithout these lines, 22 midgard-node modules no longer load when the CLI starts. Among them are phas-membership.ts, deployable-scripts.ts and deployment-blueprint-registry.ts. They stay in the bundle and load only when e2e-stack or e2e-finalize-summary imports the full-stack deployment module on demand. None of them is in an import cycle, and the only one with load-time code reads the working directory, which nothing changes. Modules that still load at startup keep their relative order. Some now load after the .env file is applied, none moves before it, and the modules that read the environment or working directory at load stay ahead of it in the same order.\n\nThe --help output of the program and every subcommand is unchanged, both with a .env file and with dotenv disabled. The corpus worker, devnet-stack, funding-measurements and TLS preload bundles are byte-identical. The stress-corpus tests, which spawn the corpus worker, and the finalize-summary tests pass.\n\nThe five da-bond-pool watcher-journey test indexes also lose their side-effect imports of Node built-ins, vitest, effect and lucid. Each of these is imported by name where it is used, so loading it again first did nothing. The baselined SDK-root import and the workspace and relative imports stay. The journey config collects the same 173 tests before and after.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T20:50:57Z"
+      "authorDate": "2026-11-29T21:54:18Z"
     },
     {
-      "sha": "6f4c9386c1daded96cb381886f421f887e24582d",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6f4c9386c1daded96cb381886f421f887e24582d",
-      "message": "Add native Rust N-API UPLC evaluator and eliminate per-script evaluation overhead",
+      "sha": "8fa8f2f485618ed158bb9152cb6d5d8bf5bd00cf",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8fa8f2f485618ed158bb9152cb6d5d8bf5bd00cf",
+      "message": "Trim leftovers in the watcher fixture, DA signature checks and tests\n\nThe synthetic user-event origin fixture kept each registered transaction twice: in an array with a made-up creating point and in a hash map. Only the deleted Kupo checkpoint emulation read the made-up point. One map now holds each transaction hash with its carrying block, if known. Rollback still drops exactly the transactions of removed blocks. The reference start slot and the Creating type are deleted. The fixture's last own test only pinned that reference prehistory, so it is deleted with its duration entry. The fixture's module-size cap drops to its new length.\n\nThe watcher journal database test now runs about 2.8 s after its growth loop was shortened, so its duration entry is lowered from 29.1 s to that figure. The entry only balances CI shards.\n\nvalidateDaSignatureRecord decodes the availability commitment once instead of twice per record, and its one-caller payload helper is inlined in the same order with the same messages. The peer signature poller reads the local payload once per poll before contacting peers, instead of once per peer after each fetch. Its only caller polls only after the payload is verified.\n\nThe test cleanups:\n- The committee test helper that no longer checks a chain index is renamed emulatorCommitteeConfig.\n- The fork-simulator tests import openSqlite through the testing barrel they already use.\n- The rule-bundle restart test compares strings without a Buffer round trip.\n- The user-event test asserts on the events its loop already read.\n- The worktree-identity declarations drop hostPortOffset, which no TypeScript file imports.\n- A CI script comment no longer describes its refactor.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T20:44:33Z"
+      "authorDate": "2026-11-29T21:38:43Z"
     },
     {
-      "sha": "c3958b9bc4bd4fd65a1642a4ce8bc1e59cd2be20",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c3958b9bc4bd4fd65a1642a4ce8bc1e59cd2be20",
-      "message": "Parallelize intra-tx PlutusV3 evaluation and scale G4 bucket concurrency",
+      "sha": "78de96aab75897f8f2f897ba4ce21689f2ef0ca0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/78de96aab75897f8f2f897ba4ce21689f2ef0ca0",
+      "message": "Remove the last side-effect imports in the node and three empty facades\n\nDelete every remaining bare import line in midgard-node: in the MPF pipeline (mpf/process.ts, mpf/transition-trace.ts, workers/utils/mpf/phas.ts), in eleven command modules, in the commit worker and its planner, scheduler-refresh and DA payload modules, and in src/index.ts. The entry file now holds only its shebang and the eleven registration imports, in their existing order. Each module that uses a binding already imports it by name, so the lines only loaded modules early or a second time.\n\nRemoving phas.ts's import of mpf/index.js and transition-trace.ts's import of phas.js breaks the import cycle through mpf/index.ts, phas.ts, process.ts, transition-trace.ts and process.process-mpfs.ts. process.ts keeps its named re-export of process.process-mpfs.ts. The workspace goes from 11 import cycles to 10, and no module is added for any entry. The operator program no longer loads the commit worker tree, which is started from its own built entry. Modules move only to after the configuration load, never before it, and none of them reads the environment or global state at load.\n\ncommands/listen.ts, workers/commit-block-header/submission.ts and workers/commit-block-header/transition-roots.ts had no importer left once those lines were removed, so they are deleted. Every module behind them is imported by name elsewhere. Two comments and a devnet reference now name commands/listen.run-node.ts and the submission program files instead.\n\nThe built program's --help output for itself and for every command is byte-identical with and without a dotenv file, and each built worker entry loads with the same outcome as before. The mpf, phas, commit worker, planner, scheduler-refresh, DA payload, landed-blocks, CLI, listen, reconcile and state-reconciliation tests pass, as do the fault-proofs module-evaluation-order test and the watcher journey tests that need no live stack.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T20:10:35Z"
+      "authorDate": "2026-11-29T21:35:09Z"
     },
     {
-      "sha": "6b4064e72138378fb23f1b012ff6bfce519a9796",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6b4064e72138378fb23f1b012ff6bfce519a9796",
-      "message": "Raise default block ex-units budget to 20x per-tx cap (330M mem / 200B steps)",
+      "sha": "d2f41aed6986ad451653b9395db97ccf885881ce",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d2f41aed6986ad451653b9395db97ccf885881ce",
+      "message": "Reuse the shared forced-leaf builder and observer opening mutators\n\nbuildForcedOutputFixture carried a full copy of the forced-block\nassembly in buildWidthForcedFixture. The copy differed only in how the\ntransaction is built and in allowing an accepted leaf. The shared\nbuilder now takes a nullable rejection reason and commits ForcedTxValid\nwhen it is null. buildForcedOutputFixture keeps its name and\nparameters, builds the transaction and calls it, so none of its callers\nchange. For an output, a whole transaction and an accepted leaf, the\nold and new builders gave the same header hash, payload envelope and\nreconstruction. The transaction-output-non-canonical,\nforced-reason-coordinate-output and field-item-width-illegal lifecycle\ntests still pass.\n\nThe observers-forbidden raw support declared its own copies of\nmutateCertifiedCarriage, mutateRawUtxoCarriage and mutateCompactSource.\nThey were byte-identical to the observer-order-invalid ones. Its barrel\nnow re-exports those, and the observers-forbidden lifecycle test, their\nonly user here, still passes unchanged.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T18:25:15Z"
+      "authorDate": "2026-11-29T21:25:15Z"
     },
     {
-      "sha": "c26939b412672143df926e9444df878aa943c398",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c26939b412672143df926e9444df878aa943c398",
-      "message": "Fix PlutusV3 draft evaluation and lucid-midgard DeFi UTxO/datum handling",
+      "sha": "8f9332324f936c1d93bd4da1b6ae92afe21e467e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8f9332324f936c1d93bd4da1b6ae92afe21e467e",
+      "message": "Remove the unused diagnostic parameter override from the emulator\n\nThe fault-proof emulator parameters could be replaced at load time from a JSON snapshot named by MIDGARD_DIAGNOSTIC_CARDANO_PARAMETERS. No workflow, script, package task, skill or document sets that variable. Its input file never existed in the repository, and the instructions for it were removed earlier. With the variable unset the loader returned an empty object, so removing it, its type and its five parsers leaves EMULATOR_PROTOCOL_PARAMETERS with the same value every run already used: the Lucid defaults with the canonical Plutus V3 cost-model tail, protocol version 11 and the Van Rossem transaction limits. None of the removed helpers had a caller outside the file. The Van Rossem submit guard test and the zero-input wrongful-rejection lifecycle still pass against the shared parameters.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T18:06:58Z"
+      "authorDate": "2026-11-29T21:18:00Z"
     },
     {
-      "sha": "0bcf311c098d6bf59e0dff581e992ff9e1d3874c",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0bcf311c098d6bf59e0dff581e992ff9e1d3874c",
-      "message": "Read the ledger-store heap test's heap once collecting stops lowering it\n\n\"admits 50000 streamed entries in a heap that does not grow with them\"\ncompares the streamed admit's heap with a control, the heap the\nwhole-snapshot path holds. Every reading ran one collection first. The\narray buffers a collection finds dead are freed after it returns and stay\ncounted until then, so each baseline still held the step before it: the\ncontrol's baseline counted about 470 MB the root oracle had left, and the\nstreamed admit's baseline counted the control's own snapshot. The control\nread 95 MB here where the settled figure is 460 MB, and -16.9 MB in Node\nCI run 46064826837 (first attempt), where `expect(peak).toBeLessThan(\nwholeHeap)` then failed with \"expected 25856528 to be less than\n-17749240\". A streamed baseline inflated the same way hides growth from\nthe fixed bound too.\n\n`heapInUse` now collects until a reading is no lower than the one before\nand returns that reading. The assertions and the bound are unchanged.\n\nCI rate: the shard failed in 1 of 23 attempts.\n\nVerified (rerun here):\n- Before, with the readings logged: 519.0 MB after the first collection\n  (471.7 MB of it array buffers), 48.8 MB after the second and third.\n- Before: 8 of 8 runs passed, with the control at 94.6-97.8 MB and the\n  streamed peak at 30.9-31.6 MB. The CI failure did not reproduce here.\n- After: 20 of 20 runs passed (`contrib test --package\n  @al-ft/midgard-fault-proofs --file tests/ledger-store.sqlite.test.ts\n  --name \"heap that does not grow\"`, 1 passed, 0 skipped each), with the\n  control at 460.5-460.6 MB, the streamed peak at 17.5-17.6 MB and 1.2 MB\n  between the early and late peaks against the 16 MB bound. The admit\n  takes the same 26 s.\n- The fixed test still fails: `contrib mutate` making the admit keep every\n  batch's ledger was killed with \"expected 636583096 to be less than\n  16777216\".\n- eslint, prettier and the package typecheck.\n\nNot verified:\n- CI. 20 clean runs do not by themselves rule out a 1-in-23 failure; the\n  case rests on the reading no longer depending on when buffers are freed.",
+      "sha": "ea62260768e8a9b2e9671433dcfe979c72820408",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ea62260768e8a9b2e9671433dcfe979c72820408",
+      "message": "Drop the unused label from the fault-proof history test helpers\n\nThe family history test support took a label on every transaction it checked and submitted, but nothing read it once the evidence dumps were removed. recordFamilyTransaction is renamed expectWithinEmulatorLimits and takes only the signed transaction. The submit returned by prepareFamilyHistory reuses it instead of repeating the same three expects. The local submit helpers in the retention and bootstrap tests also drop the label, and every caller is updated.\n\nEvery size and execution-unit expect against the emulator protocol parameters is kept, so each transaction is still checked against the same limits. The fault-proofs typecheck covers every caller, and the tests that use these helpers still pass, including the fabricated deposit and withdrawal lifecycles, the transition history tests and the installed transition-trace lifecycle.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T16:33:50Z"
+      "authorDate": "2026-11-29T21:15:01Z"
     },
     {
-      "sha": "ed840e2e1c9b6cc2199bf72e255f158c64d12b14",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ed840e2e1c9b6cc2199bf72e255f158c64d12b14",
-      "message": "Keep the committee foreign-spend fixture's journal in memory\n\n\"awaits the next pass and releases nothing when the follower's view\nadvances during the spend read\" timed out at 5000 ms in Node CI run\n46064826837 (first attempt), on a commit that touched nothing it reaches.\nThe test waits on no timer or poll. Its time is its fixture's operation\njournal: a fresh SQLite database in WAL mode with synchronous = FULL, whose\nevery commit waits for a disk flush. The job's Postgres suites flush the\nsame disk, and the three tests before it in that run had already slowed\nfrom about 45 ms to 315-550 ms.\n\nThe fixture now makes its journal directory on /dev/shm where that exists,\nas the watcher's journal fixture does. These tests judge what reconcile\ndecides, not durability.\n\nCI rate: this test failed in 1 of about 38 runs of the job.\n\nVerified (rerun here):\n- Phase timing on an idle machine: about 30 ms of each 50 ms test is the\n  journal (open, acquire, persist, release).\n- Reproduced before the fix: with 32 processes each writing and flushing\n  16 MB files in a loop, 14 of 14 tests timed out at 5000 ms, with 9-17 s\n  spent in the journal. Under 64 busy CPU processes the tests took about\n  200 ms each and all passed.\n- After the fix, under the same 32-process flush load: 20 of 20 runs of\n  `vitest run tests/availability-responder-foreign-spend.test.ts\n  tests/availability-responder-own-failed.test.ts` passed, about 2 s each\n  (fixing-flaky-tests rerun.mjs --times 20 --k 1).\n- `contrib test --package da-committee-node` on the two files that use the\n  fixture: 17 passed, 0 failed, 0 skipped.\n- eslint, prettier and `tsc --noEmit` for da-committee-node.\n\nNot verified:\n- CI. The other suites that keep this journal on disk are unchanged.",
+      "sha": "b6b7754392407823968fa7466cdfd86252605fb7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b6b7754392407823968fa7466cdfd86252605fb7",
+      "message": "Compare claimed and loaded admission payload ids in order\n\nloadClaimedPayloads no longer hex-encodes every claimed and loaded tx id into two Sets to compare them. It now requires the same number of rows and byte-equal ids at each position. claimBatchLease and the payload query both order by arrival_seq and tx_id, and arrival_seq is written only on insert, so the two lists are in the same order whenever they hold the same rows. The ordered check is at least as strict as the set check: duplicate, short, foreign-owner and missing-payload inputs still fail on the length or at the first differing position. tests/tx-admissions-claim-load.test.ts and the split claim/load case in the database tests still cover these cases. The error message and cause are unchanged.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-28T16:18:14Z"
+      "authorDate": "2026-11-29T21:03:30Z"
     },
     {
-      "sha": "3d4508d0cd4153d60767f25faa75481cb2c26634",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3d4508d0cd4153d60767f25faa75481cb2c26634",
-      "message": "Map Custom devnet protocol network to testnet network id 0 in lucid-midgard\n\nCaught during live isolated-chain devnet verification of midgard-user-cli send: knownNetworkId in lucid-midgard threw 'unsupported protocol network' for Custom networks.",
+      "sha": "bebaebb1d3a351c3b588db1850419c05d826e52a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bebaebb1d3a351c3b588db1850419c05d826e52a",
+      "message": "Shorten the watcher journal growth test and drop its last bare imports\n\nThe journal growth test now runs 10,000 retry cycles instead of 100,000, keeping the warm-up, the exact live-row and row-count assertions, the page bound, the restart checks and the timeout. A leaked row fails the row counts at any cycle count, and a row leaked into another table fails the page bound well before 10,000 cycles: one near-empty row per cycle reaches 170 pages against a bound of 48. The file drops from about 16 seconds to under 2 seconds locally. The fixture comment that described the old cycle count now says tens of thousands.\n\nThe four side-effect imports left in the watcher sources are removed, from the fault decision bridge, the deployment identity facade and the watcher runtime facade. Each loaded only a re-export file with no load-time code, and every module those files re-export is still reached through named imports. This changes the load order of the runtime modules: the published index entry no longer loads runtime/config.ts, the CLI and replayed-ledger entries are unchanged, and from the dynamically imported watcher runtime the re-export files drop out and the remaining modules load in a different order, while every import cycle is entered as before. The built CLI prints the same help, and a start against a missing config fails with the same error after loading the runtime chunk. The watcher fast tests, the journal busy requeue test and the fault-proofs module evaluation order test pass.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-27T21:01:21Z"
+      "authorDate": "2026-11-29T21:00:02Z"
     }
   ],
   "contributors": [
@@ -326,52 +326,58 @@
   ],
   "issues": [
     {
-      "number": 82,
-      "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
-      "updated_at": "2026-11-21T23:25:06Z"
+      "number": 981,
+      "title": "Optimize Midgard (Wave 3): TPS, latency, block capacity, bandwidth & complexity reduction",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/981",
+      "updated_at": "2026-11-30T18:41:40Z"
     },
     {
-      "number": 954,
-      "title": "Migration events store their details as a JSON string instead of an object",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/954",
-      "updated_at": "2026-11-17T06:27:39Z"
+      "number": 999,
+      "title": "Modularize Midgard into mg-sequencer, mg-node, and mg-challenger",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/999",
+      "updated_at": "2026-11-30T18:19:56Z"
     },
     {
-      "number": 950,
-      "title": "Scale confirmed-ledger root verification past ~240k entries before mainnet",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/950",
-      "updated_at": "2026-11-17T00:08:06Z"
+      "number": 1009,
+      "title": "[T10] Cut over devnet, compose, midgard-node-tools, CI, and end-to-end verification to mg-sequencer + mg-node + mg-challenger",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1009",
+      "updated_at": "2026-11-30T18:19:40Z"
     },
     {
-      "number": 952,
-      "title": "Watcher-journey devnet: three gaps stop a fresh run outside a campaign",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/952",
-      "updated_at": "2026-11-16T22:51:33Z"
+      "number": 1008,
+      "title": "[T9] Strip public read/explorer/evaluate surface off midgard-node and rename to mg-sequencer",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1008",
+      "updated_at": "2026-11-30T18:19:37Z"
     },
     {
-      "number": 953,
-      "title": "DA committee: make the promise-mode 3 s propagation allowance a single adopted value",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/953",
-      "updated_at": "2026-11-16T20:30:44Z"
+      "number": 1007,
+      "title": "[T8] Migrate operator mempool gossip (/peer/txs & /peer/inventory) onto libp2p",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1007",
+      "updated_at": "2026-11-30T18:19:35Z"
     },
     {
-      "number": 951,
-      "title": "contrib: a failed prerequisite build hides its own error output",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/951",
-      "updated_at": "2026-11-16T19:14:51Z"
+      "number": 1006,
+      "title": "[T7] Add signed libp2p soft-confirmation feed from mg-sequencer to mg-node",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1006",
+      "updated_at": "2026-11-30T18:19:32Z"
     },
     {
-      "number": 949,
-      "title": "Native MPF owner: read-only Lookup/Prove message kind",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/949",
-      "updated_at": "2026-11-16T16:35:19Z"
+      "number": 1005,
+      "title": "[T6] Migrate midgard-watcher onto @al-ft/midgard-replica and rename to mg-challenger",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1005",
+      "updated_at": "2026-11-30T18:19:30Z"
     },
     {
-      "number": 948,
-      "title": "Test the availability spend lookup's liveness read",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/948",
-      "updated_at": "2026-11-14T05:02:06Z"
+      "number": 1004,
+      "title": "[T5] Build mg-node public HTTP RPC, local /tx/evaluate (+additionalUtxos), and multi-operator /submit router",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1004",
+      "updated_at": "2026-11-30T18:19:27Z"
+    },
+    {
+      "number": 1003,
+      "title": "[T4] Build mg-node bounded rollback-safe SQLite read projection",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1003",
+      "updated_at": "2026-11-30T18:19:25Z"
     }
   ],
   "releases": [],
@@ -422,19 +428,19 @@
     },
     {
       "week": 1771718400,
-      "total": 47
+      "total": 43
     },
     {
       "week": 1772323200,
-      "total": 26
+      "total": 24
     },
     {
       "week": 1772928000,
-      "total": 36
+      "total": 35
     },
     {
       "week": 1773532800,
-      "total": 29
+      "total": 28
     },
     {
       "week": 1774137600,
@@ -442,51 +448,51 @@
     },
     {
       "week": 1774742400,
-      "total": 30
-    },
-    {
-      "week": 1775347200,
-      "total": 42
-    },
-    {
-      "week": 1775952000,
-      "total": 32
-    },
-    {
-      "week": 1776556800,
       "total": 29
     },
     {
-      "week": 1777161600,
-      "total": 26
+      "week": 1775347200,
+      "total": 39
     },
     {
-      "week": 1777766400,
-      "total": 33
+      "week": 1775952000,
+      "total": 27
     },
     {
-      "week": 1778371200,
-      "total": 41
-    },
-    {
-      "week": 1778976000,
+      "week": 1776556800,
       "total": 16
     },
     {
+      "week": 1777161600,
+      "total": 10
+    },
+    {
+      "week": 1777766400,
+      "total": 19
+    },
+    {
+      "week": 1778371200,
+      "total": 40
+    },
+    {
+      "week": 1778976000,
+      "total": 11
+    },
+    {
       "week": 1779580800,
-      "total": 2
+      "total": 0
     },
     {
       "week": 1780185600,
-      "total": 26
+      "total": 25
     },
     {
       "week": 1780790400,
-      "total": 32
+      "total": 17
     },
     {
       "week": 1781395200,
-      "total": 21
+      "total": 17
     },
     {
       "week": 1782000000,
@@ -510,11 +516,11 @@
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 156
     },
     {
       "week": 1785628800,
-      "total": 190
+      "total": 90
     },
     {
       "week": 1786233600,
@@ -530,11 +536,11 @@
     },
     {
       "week": 1788048000,
-      "total": 3
+      "total": 2
     },
     {
       "week": 1788652800,
-      "total": 46
+      "total": 45
     },
     {
       "week": 1789257600,
@@ -542,11 +548,11 @@
     },
     {
       "week": 1789862400,
-      "total": 174
+      "total": 172
     },
     {
       "week": 1790467200,
-      "total": 210
+      "total": 209
     },
     {
       "week": 1791072000,
@@ -554,7 +560,7 @@
     },
     {
       "week": 1791676800,
-      "total": 272
+      "total": 167
     },
     {
       "week": 1792281600,
@@ -574,15 +580,15 @@
     },
     {
       "week": 1794700800,
-      "total": 250
+      "total": 132
     },
     {
       "week": 1795305600,
-      "total": 262
+      "total": 127
     },
     {
       "week": 1795910400,
-      "total": 2
+      "total": 94
     }
   ]
 }
