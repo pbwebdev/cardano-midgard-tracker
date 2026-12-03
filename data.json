@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-02T01:47:30.046Z",
+  "fetchedAt": "2026-12-03T06:43:07.314Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 25,
     "forks_count": 11,
-    "open_issues_count": 229
+    "open_issues_count": 228
   },
   "languages": {
     "Aiken": 359544,
@@ -52,6 +52,13 @@
       "authorDate": "2026-11-29T21:35:09Z"
     },
     {
+      "sha": "0ac738c21643d6d7afef13aff4a704e36cedd0fb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0ac738c21643d6d7afef13aff4a704e36cedd0fb",
+      "message": "Convert each DA payload entry once when rebuilding its roots\n\ncomputeDaPayloadRoots converted every value of an entry list from hex once\nper entry, so rebuilding the roots of a landed own block grew with the\nsquare of its size: 1,006 us per transaction at 1,000 transactions and\n3,237 at 5,000, on the main thread, where a 5,000-transaction block held\nthe event loop for about 17 seconds. Each entry is now converted once and\nall seven roots go through the same helper: 407 and 377 us per\ntransaction.\n\nTested: the DA payload, own-block rebase and retained foreign DA suites\npass unchanged (24 tests in 4 files).\n\nRefs #975",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-11-29T21:33:28Z"
+    },
+    {
       "sha": "d2f41aed6986ad451653b9395db97ccf885881ce",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d2f41aed6986ad451653b9395db97ccf885881ce",
       "message": "Reuse the shared forced-leaf builder and observer opening mutators\n\nbuildForcedOutputFixture carried a full copy of the forced-block\nassembly in buildWidthForcedFixture. The copy differed only in how the\ntransaction is built and in allowing an accepted leaf. The shared\nbuilder now takes a nullable rejection reason and commits ForcedTxValid\nwhen it is null. buildForcedOutputFixture keeps its name and\nparameters, builds the transaction and calls it, so none of its callers\nchange. For an output, a whole transaction and an accepted leaf, the\nold and new builders gave the same header hash, payload envelope and\nreconstruction. The transaction-output-non-canonical,\nforced-reason-coordinate-output and field-item-width-illegal lifecycle\ntests still pass.\n\nThe observers-forbidden raw support declared its own copies of\nmutateCertifiedCarriage, mutateRawUtxoCarriage and mutateCompactSource.\nThey were byte-identical to the observer-order-invalid ones. Its barrel\nnow re-exports those, and the observers-forbidden lifecycle test, their\nonly user here, still passes unchanged.",
@@ -64,6 +71,13 @@
       "message": "Remove the unused diagnostic parameter override from the emulator\n\nThe fault-proof emulator parameters could be replaced at load time from a JSON snapshot named by MIDGARD_DIAGNOSTIC_CARDANO_PARAMETERS. No workflow, script, package task, skill or document sets that variable. Its input file never existed in the repository, and the instructions for it were removed earlier. With the variable unset the loader returned an empty object, so removing it, its type and its five parsers leaves EMULATOR_PROTOCOL_PARAMETERS with the same value every run already used: the Lucid defaults with the canonical Plutus V3 cost-model tail, protocol version 11 and the Van Rossem transaction limits. None of the removed helpers had a caller outside the file. The Van Rossem submit guard test and the zero-input wrongful-rejection lifecycle still pass against the shared parameters.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-11-29T21:18:00Z"
+    },
+    {
+      "sha": "b1270a37ca52049889d927e0fbb882a588e51fd3",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b1270a37ca52049889d927e0fbb882a588e51fd3",
+      "message": "Size the DA payload from entry byte lengths\n\nThe commit worker sized a block's DA payload three times on the commit\nthread: per candidate in the additive planner, once for the built block and\nonce before submitting. Each time it turned every key and value into a\nhexadecimal string to read its length, and the planner also encoded three\ntrace values per candidate whose size depends only on the id's length.\n\nThe SDK now sizes a tuple from its byte lengths, the node computes the inner\nsize from per-list aggregates without building a payload, and the planner\nsizes an L2 transaction's trace entries once per id length. The payload\nobject the size checks used to build moves to a test helper, where the size\ntests compare the node's figure with the real encoder's output.\n\nPer transaction on 5,000 one-input two-output transactions (median of 5):\nplanner 20.7 -> 1.0 us once root values are known, built-block measurement\n12.8 -> 2.5 us, pre-submit check 12.4 -> 1.5 us.\n\nRefs #974.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-11-29T21:17:52Z"
     },
     {
       "sha": "ea62260768e8a9b2e9671433dcfe979c72820408",
@@ -106,20 +120,6 @@
       "message": "Remove the old zero-input and invalid-range step builders\n\nDelete the root zero-input step 01 and step 02 builders and the root invalid-range step 02 builder (six files, 1,276 lines). Production builds these steps with src/zero-input/submit-step-01.ts, src/zero-input/submit-step-02.ts and src/invalid-range/submit.ts. The old copies were reachable only through the diagnostic test submitters and one emulator test, so that test covered code production never runs.\n\nThe emulator ledger-rules test loses its two zero-input cases. The zero-input wrongful-rejection lifecycle test and the zero-input honest-commitment test cover the same path on the production builders: accepted and forced step 01, step 02, the permanent mint, removal, and the builder and on-chain refusals. The invalid-range case stays and now finishes on the production step 02 builder, with the contracts, category id and evidence the workflow passes. It still checks every transaction of the correction path for fit.\n\nWith the builders gone, the zero-input deployment-contract resolver and its result type had no caller and are removed, together with the zero-input inclusion fixture only the deleted cases used. The test now imports the removal submitter from its declaring module rather than the package barrel, so its lint-baseline entry goes, and its module-size cap drops to the file's new length. The workflow adapter registration rows now name the production builder files.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-11-29T20:50:54Z"
-    },
-    {
-      "sha": "856e0340811df59ded706c720802fea354ae7bfa",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/856e0340811df59ded706c720802fea354ae7bfa",
-      "message": "Read each user event once when the watcher captures replay material\n\nThe watcher's follower user events used to read each due deposit, withdrawal and forced order, wrap the read in a capability, and read it again straight away when the replay source unwrapped it, comparing the two reads. Each event therefore cost two cutoff lookups, two retention holds and two transaction decodes. The replay source was the only caller, and it used only the event.\n\nThe read is now a single call that returns the event. It keeps the refusal when an L1 rewind removed the cutoff during the read. The capability type, its registry, and the read and cutoff record types nothing else used are deleted.\n\nThis is safe because rewinds, resets and close are still covered by the header fence. The replay source takes it before the reads, refreshes it after them and checks it on every event access. The header-fence and material tests still cover this. The user-events tests now drive the new read. The capability-only cases are gone, and their checks that a fresh read refuses after close and at a removed header moved into the header-fence case.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T20:45:02Z"
-    },
-    {
-      "sha": "0928d2ec38864b9708fb532303d3041dc7b5c4c3",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0928d2ec38864b9708fb532303d3041dc7b5c4c3",
-      "message": "Use the shared linear fault checks in thirteen fault-proof families\n\nThirteen fault-proof families each kept a private copy of the thread, reference-script and step-state checks. The copies were canonical-decodability, committed-field-shape, double-withdraw, input-set-uniqueness, l2-tx-mistag, mint-authorization, missing-signature, network-id, value-not-preserved, withdrawal-mistag, withdrawn-input, withdrawn-reference-input and min-fee. Each copy ran the same checks in the same order as requireLinearFaultThreadUtxo, requireLinearFaultReferenceScript and requireLinearFaultStepState in linear-fault-family.ts, which the newer families already use. The callers now use the shared helpers with their family label, and the copies are deleted, about 1,100 lines in all. Native-script-decoding keeps its own copy because its step labels do not follow the step index.\n\nOnly the failure wording changes. Network-id failures are now reported under network-id instead of canonical-decodability. Each family still exports its submit-error, step-label and catalogue-category helpers, which other modules import. Nothing outside the fault-proofs package used the deleted functions.\n\nFive emulator tests now match the shared wording. The direct missing-reference-script unit case is removed, since the min-ada step-03 rate test covers the shared message. The emulator tests of every family touched here still pass.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T20:41:48Z"
     }
   ],
   "contributors": [
@@ -326,12 +326,6 @@
   ],
   "issues": [
     {
-      "number": 966,
-      "title": "In-memory pending pool, Phase A once, parallel stateless validation",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/966",
-      "updated_at": "2026-12-01T01:24:21Z"
-    },
-    {
       "number": 979,
       "title": "Throughput ceiling: one own block per L1 block (owner decision: pipelining or larger blocks)",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/979",
@@ -378,6 +372,12 @@
       "title": "[T5] Build mg-node public HTTP RPC, local /tx/evaluate (+additionalUtxos), and multi-operator /submit router",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1004",
       "updated_at": "2026-11-30T18:19:27Z"
+    },
+    {
+      "number": 1003,
+      "title": "[T4] Build mg-node bounded rollback-safe SQLite read projection",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1003",
+      "updated_at": "2026-11-30T18:19:25Z"
     }
   ],
   "releases": [],
@@ -424,7 +424,7 @@
     },
     {
       "week": 1771113600,
-      "total": 14
+      "total": 13
     },
     {
       "week": 1771718400,
@@ -452,23 +452,23 @@
     },
     {
       "week": 1775347200,
-      "total": 41
+      "total": 39
     },
     {
       "week": 1775952000,
-      "total": 27
+      "total": 31
     },
     {
       "week": 1776556800,
-      "total": 28
+      "total": 17
     },
     {
       "week": 1777161600,
-      "total": 10
+      "total": 26
     },
     {
       "week": 1777766400,
-      "total": 19
+      "total": 33
     },
     {
       "week": 1778371200,
@@ -476,23 +476,23 @@
     },
     {
       "week": 1778976000,
-      "total": 12
+      "total": 10
     },
     {
       "week": 1779580800,
-      "total": 1
+      "total": 0
     },
     {
       "week": 1780185600,
-      "total": 26
+      "total": 25
     },
     {
       "week": 1780790400,
-      "total": 32
+      "total": 17
     },
     {
       "week": 1781395200,
-      "total": 21
+      "total": 20
     },
     {
       "week": 1782000000,
@@ -508,7 +508,7 @@
     },
     {
       "week": 1783814400,
-      "total": 11
+      "total": 9
     },
     {
       "week": 1784419200,
@@ -516,15 +516,15 @@
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 155
     },
     {
       "week": 1785628800,
-      "total": 190
+      "total": 2
     },
     {
       "week": 1786233600,
-      "total": 9
+      "total": 0
     },
     {
       "week": 1786838400,
@@ -532,15 +532,15 @@
     },
     {
       "week": 1787443200,
-      "total": 1
+      "total": 0
     },
     {
       "week": 1788048000,
-      "total": 3
+      "total": 0
     },
     {
       "week": 1788652800,
-      "total": 46
+      "total": 45
     },
     {
       "week": 1789257600,
@@ -548,19 +548,19 @@
     },
     {
       "week": 1789862400,
-      "total": 174
+      "total": 172
     },
     {
       "week": 1790467200,
-      "total": 210
+      "total": 133
     },
     {
       "week": 1791072000,
-      "total": 482
+      "total": 465
     },
     {
       "week": 1791676800,
-      "total": 172
+      "total": 269
     },
     {
       "week": 1792281600,
@@ -588,7 +588,7 @@
     },
     {
       "week": 1795910400,
-      "total": 87
+      "total": 95
     }
   ]
 }
