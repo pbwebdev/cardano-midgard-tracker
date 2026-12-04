@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-03T06:43:07.314Z",
+  "fetchedAt": "2026-12-04T14:33:07.507Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 25,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "16634c8dfed689867066024567aca0173f2c1649",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/16634c8dfed689867066024567aca0173f2c1649",
-      "message": "Drop dead native-sync options, a dead DA notice branch and test repeats\n\nThe native chain-sync supervisor has one caller, which passes a single\nintersection and a stream operation. Take that one intersection directly\nand delete the candidate-list parser with its bound, duplicate and\norigin-last checks, MAX_INTERSECTIONS, the one-variant NativeOperation\ntype and the always-false operation check at the acceptance boundary.\nThe wire messages and digest formats are unchanged.\n\nDelete the unmeasured \"fits\" branch of commitDaFrameNoticeForOutcome\nand its test: the only fitting caller runs after a complete measured\nbound. Measure the commit DA upper bound by putting the counts in the\nheader given to the sizing helper, rather than rebuilding them from the\nbody and copying the payload a second time.\n\nInline two single-caller helpers (the fake node handler's take() with\nits never-used defaults and guards, and spentOutputScriptSources). Run\nthe generic checkFamilyRoleOrder refusal cases once rather than for\nevery family, and drop two test assertions that only restate the code.",
+      "sha": "a3003b9b99a7224697d2f568eb883f270cd65b72",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a3003b9b99a7224697d2f568eb883f270cd65b72",
+      "message": "refactor: simplify CI fixes, remove dead code, and eliminate redundant work\n\nFollow-up review pass over `8d450a366` to reduce bloat, remove dead/redundant\npaths, fix two subtle production edge cases, and improve runtime efficiency:\n\n- Production fixes & dead-code removal:\n  - `da-backend.ts`: restrict `resolveCelestiaDaReader` override return to\n    `celestia-v1` publishers; delete dead `fallbackEmulatorDaCommitProof`.\n  - `build-unsigned-tx.ts` / `submission.assert-pre-submit-da-payload-size.ts` /\n    `commit-explicit-block-header-program.ts`: require `prepareDaCommitProof` on\n    `buildUnsignedCommitTx` and share `publishCommitDaPayload`.\n  - `landed-blocks/fold.ts`: detect non-monotone ancestor merge slots in\n    `settleMerges` (closing the multi-block `foldToRoot` sibling gap), drop the\n    unreachable second loop, and write only changed rows to `setMergePoints`.\n  - `intent-journal.intent.ts` / `l1-follower.intent-predicates.ts`: remove the\n    dead `\"attest\"` intent family, unused `queueNode`, and unused `_read` param.\n- Shared committee signing & test/harness performance:\n  - `local-signers.ts`: add `packLocalCommitteeSignatures` (single committee\n    hex split per call) and reuse it with `SDKDa.makeCommitteeDaCommitProof`,\n    cached signers, and parallel `Promise.all` UTxO reads in\n    `emulator-committee-da-publisher.ts`, `published-block-actor`, and\n    `midgard-fault-proofs` `committee-da-proof.ts` (dropping the broken\n    `InMemoryDaBackend` wrapper and deep `availabilityParametersFromManifest`\n    re-validation).\n  - Deduplicate `testAvailabilityAuthority` + memoized `chainDaBinding` across\n    challenger replay suites, share `nextAvailabilityChallenge` across state-queue\n    simulators without mutating `da_commitment`, trim `published-header-submission`\n    boilerplate, and replace vacuous assertions in `published-da-target-consumption`\n    with a real read-after-reconcile ordering check.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T22:29:14Z"
+      "authorDate": "2026-12-04T12:26:06Z"
     },
     {
-      "sha": "60b9d9f1948e413dc38ea1261e509062543775c6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/60b9d9f1948e413dc38ea1261e509062543775c6",
-      "message": "Drop redundant fit checks and repeated work in fault-proof helpers\n\nexpectWithinEmulatorLimits held each signed transaction to the emulator's size and execution-unit limits just before it was submitted. The vitest setup file van-rossem-submit-guard.ts already applies the same three bounds, and the publication target, on every Emulator.submitTx, so these checks could never be the line that fails. The helper is deleted, along with its hooks in the fabricated-deposit and -withdrawal tests and the copies inline in the retention and bootstrap tests. The onSigned option of submitFabricatedFamilyInit had no other caller and goes too.\n\nCode left without a reader is removed: doubleWithdrawStepLabel, withdrawnInputStepLabel, the export on MintAuthorizationStepIndex and StrangerScene, UnreadableItem and readItem in purposeScriptHashes, the fabricated blueprintTitle and referenceOutRef in the invalid-range ledger-rules test, two redundant satisfies clauses, and two stale doc passages. purposeScriptHashes now returns null on any error: nothing in its try can throw except the decoders.\n\nRepeated work is folded:\n- resolveFabricatedCliContracts builds one Lucid instead of up to four.\n- The invalid-range inclusion fixture decodes its transaction once.\n- sameJson compares the stable JSON strings without hashing them.\n- committedInclusions computes each id, source CBOR and proof once.\n- Two forced-transaction fixtures stop materializing a transaction a second time.\n\nResults, ordering and error cases are unchanged. The fabricated-family, history, ledger-rules, forced-replay, inclusion, direct-purpose and workflow-identity tests touched or reached by the change still pass.",
+      "sha": "8d450a36697312f8e41b0a32b24354617ac3c5d5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8d450a36697312f8e41b0a32b24354617ac3c5d5",
+      "message": "fix: resolve modular pre-commit DA regressions and align CI suites\n\nFix production bugs, on-chain constructor indexing, and test/snapshot fixtures\nsurfaced across the full CI matrix:\n\n- On-chain (`settlement.ak`): update `MergeToConfirmedStateV1` state_queue\n  redeemer constructor tag from 6 to 5 after removing `RemoveUnattestedBlockAfterTimeout`\n  (fixes Aiken shard 1, `forced-submission-settlement`, and `history-event-cases`).\n- Sequencer (`landed-blocks/fold.ts`): preserve merge-slot monotonicity when\n  `settleMerges` walks back across pruned ancestors so `pruneMerges` cannot\n  orphan an ancestor ahead of its descendants.\n- Sequencer (`l1-follower.intent-predicates.ts`): restore the\n  `validToSlot === null` guard in `commit()`.\n- Sequencer (`commit-explicit-block-header-program.ts`): publish the explicit\n  drill header envelope through `resolveSequencerDaPublisher` so explicit\n  commits build valid `committee-v1` and `celestia-v1` DA commit proofs.\n- Test suites, harnesses, docs, and ledgers:\n  - Add `createEmulatorCommitteeDaPublisher` and update `mg-sequencer`,\n    `mg-challenger`, `midgard-node-tools`, and `midgard-fault-proofs` emulator\n    harnesses (`completed-fraud-queue-harness.ts` 3-param `state_queue.spend`,\n    `TO_MERGED_BLOCK`, queue availability-challenge simulator transitions,\n    non-empty DA payloads and real commitments).\n  - Refresh the 30 `midgard-fault-proofs` step-transcript snapshots for the\n    updated validator hashes, raise the single +0.04% CPU `script-budgets.json`\n    entry for `decoding_step_01_binds_an_accepted_normal_transaction`, sync\n    `docs/public-testnet-parameters.md` line links, and drop the removed\n    `da-attestation-capacity-v1` channel entry from `channels.json`/`channels.md`.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T22:05:16Z"
+      "authorDate": "2026-12-04T06:35:47Z"
     },
     {
-      "sha": "b22701720eed5fdd78ee01ef5aec42fe3df84541",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b22701720eed5fdd78ee01ef5aec42fe3df84541",
-      "message": "Remove the remaining side-effect imports in node-tools\n\nThe node-tools CLI entry and two command facades still carried twelve side-effect imports left over from the module split: cli-runtime, submit-l2-transfer and reference-scripts from midgard-node, the finalize-summary and stress-corpus facades, and the facades' own part imports. Every module these lines named is either imported by name somewhere else or not used at startup. The only lines kept are the eight registration imports in index.ts and the first line of index.registration-3.ts to -8.ts, which load dotenv, register the commands and parse argv.\n\nWithout these lines, 22 midgard-node modules no longer load when the CLI starts. Among them are phas-membership.ts, deployable-scripts.ts and deployment-blueprint-registry.ts. They stay in the bundle and load only when e2e-stack or e2e-finalize-summary imports the full-stack deployment module on demand. None of them is in an import cycle, and the only one with load-time code reads the working directory, which nothing changes. Modules that still load at startup keep their relative order. Some now load after the .env file is applied, none moves before it, and the modules that read the environment or working directory at load stay ahead of it in the same order.\n\nThe --help output of the program and every subcommand is unchanged, both with a .env file and with dotenv disabled. The corpus worker, devnet-stack, funding-measurements and TLS preload bundles are byte-identical. The stress-corpus tests, which spawn the corpus worker, and the finalize-summary tests pass.\n\nThe five da-bond-pool watcher-journey test indexes also lose their side-effect imports of Node built-ins, vitest, effect and lucid. Each of these is imported by name where it is used, so loading it again first did nothing. The baselined SDK-root import and the workspace and relative imports stay. The journey config collects the same 173 tests before and after.",
+      "sha": "26b20e28531aa17cae174e490d553d633dc78139",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/26b20e28531aa17cae174e490d553d633dc78139",
+      "message": "Harden and simplify Slice 5 Celestia full-stack integration\n\nIsolate Celestia RPC fetch from global trustNodeTls on public/rehearsal stacks, rewrite loopback Celestia URLs for bridged midgard-node containers, align celestiaContainerOverlay read-token fallback with resolveCelestiaEnvConfig, escape $ literals in watcher compose.json, reject token files inside the Docker build context, admit celestia-v1 in contrib acceptancePlan, fail fast on blocked L1 attestation in verifyPublicDa, and remove redundant env validation, backend reconstruction, double payload unwrap, and duplicated port/key lists.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:54:18Z"
+      "authorDate": "2026-12-04T03:48:17Z"
     },
     {
-      "sha": "8fa8f2f485618ed158bb9152cb6d5d8bf5bd00cf",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8fa8f2f485618ed158bb9152cb6d5d8bf5bd00cf",
-      "message": "Trim leftovers in the watcher fixture, DA signature checks and tests\n\nThe synthetic user-event origin fixture kept each registered transaction twice: in an array with a made-up creating point and in a hash map. Only the deleted Kupo checkpoint emulation read the made-up point. One map now holds each transaction hash with its carrying block, if known. Rollback still drops exactly the transactions of removed blocks. The reference start slot and the Creating type are deleted. The fixture's last own test only pinned that reference prehistory, so it is deleted with its duration entry. The fixture's module-size cap drops to its new length.\n\nThe watcher journal database test now runs about 2.8 s after its growth loop was shortened, so its duration entry is lowered from 29.1 s to that figure. The entry only balances CI shards.\n\nvalidateDaSignatureRecord decodes the availability commitment once instead of twice per record, and its one-caller payload helper is inlined in the same order with the same messages. The peer signature poller reads the local payload once per poll before contacting peers, instead of once per peer after each fetch. Its only caller polls only after the payload is verified.\n\nThe test cleanups:\n- The committee test helper that no longer checks a chain index is renamed emulatorCommitteeConfig.\n- The fork-simulator tests import openSqlite through the testing barrel they already use.\n- The rule-bundle restart test compares strings without a Buffer round trip.\n- The user-event test asserts on the events its loop already read.\n- The worktree-identity declarations drop hostPortOffset, which no TypeScript file imports.\n- A CI script comment no longer describes its refactor.",
+      "sha": "fae2cf443826a74b5b3dd77f82854db8afd17d25",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/fae2cf443826a74b5b3dd77f82854db8afd17d25",
+      "message": "Add celestia-v1 and Mocha preprod support to full-stack e2e-stack\n\nExtend full-stack configuration, offline --check, runtime orchestration, watcher compose generation, and public DA verification to support da.scheme = celestia-v1 alongside committee-v1 across preprod-testing, preprod-public, and preprod-rehearsal stacks. Enforces 0600 token-file mounts with write-token isolation on watcher, skips committee services, preflights live Celestia write+read endpoints, fails closed on unsupported attached instances, and adds Mocha example config, docs, and tests.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:38:43Z"
+      "authorDate": "2026-12-04T03:12:19Z"
     },
     {
-      "sha": "78de96aab75897f8f2f897ba4ce21689f2ef0ca0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/78de96aab75897f8f2f897ba4ce21689f2ef0ca0",
-      "message": "Remove the last side-effect imports in the node and three empty facades\n\nDelete every remaining bare import line in midgard-node: in the MPF pipeline (mpf/process.ts, mpf/transition-trace.ts, workers/utils/mpf/phas.ts), in eleven command modules, in the commit worker and its planner, scheduler-refresh and DA payload modules, and in src/index.ts. The entry file now holds only its shebang and the eleven registration imports, in their existing order. Each module that uses a binding already imports it by name, so the lines only loaded modules early or a second time.\n\nRemoving phas.ts's import of mpf/index.js and transition-trace.ts's import of phas.js breaks the import cycle through mpf/index.ts, phas.ts, process.ts, transition-trace.ts and process.process-mpfs.ts. process.ts keeps its named re-export of process.process-mpfs.ts. The workspace goes from 11 import cycles to 10, and no module is added for any entry. The operator program no longer loads the commit worker tree, which is started from its own built entry. Modules move only to after the configuration load, never before it, and none of them reads the environment or global state at load.\n\ncommands/listen.ts, workers/commit-block-header/submission.ts and workers/commit-block-header/transition-roots.ts had no importer left once those lines were removed, so they are deleted. Every module behind them is imported by name elsewhere. Two comments and a devnet reference now name commands/listen.run-node.ts and the submission program files instead.\n\nThe built program's --help output for itself and for every command is byte-identical with and without a dotenv file, and each built worker entry loads with the same outcome as before. The mpf, phas, commit worker, planner, scheduler-refresh, DA payload, landed-blocks, CLI, listen, reconcile and state-reconciliation tests pass, as do the fault-proofs module-evaluation-order test and the watcher journey tests that need no live stack.",
+      "sha": "d670cc05d2a355bf0b77294e6ef37193915caf51",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d670cc05d2a355bf0b77294e6ef37193915caf51",
+      "message": "Harden and simplify Slice 4 Celestia devnet-stack and watcher integration\n\nFix verified cross-package gaps found in Slice 4 review: enforce availability presence/absence by watcher da.scheme in parseWatcherProcessConfig, fail-fast refuse --further-nodes/join-node under celestia-v1, translate retryable DaError to RetainedDaPayloadUnavailableError(unreachable) in retainedPayloadReplaySource, carry retryable on failed Celestia DaPreflightReport, rotate mock Celestia on codeStamp change, and validate DA backend drift/binaries before stopping supervisor or building.\n\nEliminate redundancy and improve efficiency: replace disk-reading DA fallback with pure in-memory daBackendOf, deduplicate Celestia v0 namespace parsing in midgard-da, share acceptanceDrillPlan, skip funding and Kupo polling for 6 committee-only wallets under celestia-v1, inherit persisted mode/namespace on --celestia-bin-dir resume, fix README text, and tighten tests.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:35:09Z"
+      "authorDate": "2026-12-04T02:16:32Z"
     },
     {
-      "sha": "0ac738c21643d6d7afef13aff4a704e36cedd0fb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0ac738c21643d6d7afef13aff4a704e36cedd0fb",
-      "message": "Convert each DA payload entry once when rebuilding its roots\n\ncomputeDaPayloadRoots converted every value of an entry list from hex once\nper entry, so rebuilding the roots of a landed own block grew with the\nsquare of its size: 1,006 us per transaction at 1,000 transactions and\n3,237 at 5,000, on the main thread, where a 5,000-transaction block held\nthe event loop for about 17 seconds. Each entry is now converted once and\nall seven roots go through the same helper: 407 and 377 us per\ntransaction.\n\nTested: the DA payload, own-block rebase and retained foreign DA suites\npass unchanged (24 tests in 4 files).\n\nRefs #975",
+      "sha": "b6f21bc595cdd5ed7856256f192a3cd9b627266d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b6f21bc595cdd5ed7856256f192a3cd9b627266d",
+      "message": "Wire Celestia DA backend into devnet-stack and watcher config\n\nAdd --da-backend celestia (--celestia-mode mock|local-node, --celestia-namespace, --celestia-bin-dir) to devnet-stack up with persisted 0600 run identity, fail-closed resume/drift guards, pre-chain local-node binary preflight, and pre-rebuild mock Celestia shutdown.\n\nSupport da.scheme: \"celestia-v1\" with empty da.peers in mg-challenger config parsing, enforce manifest/config DA scheme parity during startup authority preparation, guard libp2p retained-DA transport against empty peers, omit committee services/DBs/manifests/bond-pool under celestia-v1, wire CELESTIA_* env vars to sequencer and watcher services, and filter committee-only drills in acceptance.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:33:28Z"
+      "authorDate": "2026-12-04T01:32:18Z"
     },
     {
-      "sha": "d2f41aed6986ad451653b9395db97ccf885881ce",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d2f41aed6986ad451653b9395db97ccf885881ce",
-      "message": "Reuse the shared forced-leaf builder and observer opening mutators\n\nbuildForcedOutputFixture carried a full copy of the forced-block\nassembly in buildWidthForcedFixture. The copy differed only in how the\ntransaction is built and in allowing an accepted leaf. The shared\nbuilder now takes a nullable rejection reason and commits ForcedTxValid\nwhen it is null. buildForcedOutputFixture keeps its name and\nparameters, builds the transaction and calls it, so none of its callers\nchange. For an output, a whole transaction and an accepted leaf, the\nold and new builders gave the same header hash, payload envelope and\nreconstruction. The transaction-output-non-canonical,\nforced-reason-coordinate-output and field-item-width-illegal lifecycle\ntests still pass.\n\nThe observers-forbidden raw support declared its own copies of\nmutateCertifiedCarriage, mutateRawUtxoCarriage and mutateCompactSource.\nThey were byte-identical to the observer-order-invalid ones. Its barrel\nnow re-exports those, and the observers-forbidden lifecycle test, their\nonly user here, still passes unchanged.",
+      "sha": "9072506a654acb7f19055f672b65a63b2ca4ae25",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9072506a654acb7f19055f672b65a63b2ca4ae25",
+      "message": "Simplify local Celestia devnet launcher and harden OS/lock edge cases\n\nRemove the test-only CelestiaProcessRunner DI seam and celestia-runner.ts (testing local-node via executable shims in --bin-dir plus real /proc, SIGKILL, and built-CLI checks). Reuse writeOnceFile, persist publisher/chainId in init marker to skip keys show on restart, reuse one HttpCelestiaRpcAdapter per poll loop, isolate child env from ambient .env secrets, fix lock/reset races and unread HTTP body leaks, tighten celestia-devnet CLI registration, and document celestia-devnet in CLI references.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:25:15Z"
+      "authorDate": "2026-12-03T22:23:43Z"
     },
     {
-      "sha": "8f9332324f936c1d93bd4da1b6ae92afe21e467e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8f9332324f936c1d93bd4da1b6ae92afe21e467e",
-      "message": "Remove the unused diagnostic parameter override from the emulator\n\nThe fault-proof emulator parameters could be replaced at load time from a JSON snapshot named by MIDGARD_DIAGNOSTIC_CARDANO_PARAMETERS. No workflow, script, package task, skill or document sets that variable. Its input file never existed in the repository, and the instructions for it were removed earlier. With the variable unset the loader returned an empty object, so removing it, its type and its five parsers leaves EMULATOR_PROTOCOL_PARAMETERS with the same value every run already used: the Lucid defaults with the canonical Plutus V3 cost-model tail, protocol version 11 and the Van Rossem transaction limits. None of the removed helpers had a caller outside the file. The Van Rossem submit guard test and the zero-input wrongful-rejection lifecycle still pass against the shared parameters.",
+      "sha": "f56638129272560b08109c6e247e2d80b8ecffd6",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f56638129272560b08109c6e247e2d80b8ecffd6",
+      "message": "Add local Celestia devnet launcher and CLI in midgard-node-tools\n\nAdd mock (persistent midgard-celestia-mock) and local-node (celestia-appd + celestia bridge on 127.0.0.1) lifecycle management, celestiaReadinessProbe, celestia-devnet up/status/down CLI commands, and unit/lifecycle tests. Also enable --clean on @al-ft/midgard-da builds and update runtimeDistTargets test expectations.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:18:00Z"
+      "authorDate": "2026-12-03T21:57:51Z"
     },
     {
-      "sha": "b1270a37ca52049889d927e0fbb882a588e51fd3",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b1270a37ca52049889d927e0fbb882a588e51fd3",
-      "message": "Size the DA payload from entry byte lengths\n\nThe commit worker sized a block's DA payload three times on the commit\nthread: per candidate in the additive planner, once for the built block and\nonce before submitting. Each time it turned every key and value into a\nhexadecimal string to read its length, and the planner also encoded three\ntrace values per candidate whose size depends only on the id's length.\n\nThe SDK now sizes a tuple from its byte lengths, the node computes the inner\nsize from per-list aggregates without building a payload, and the planner\nsizes an L2 transaction's trace entries once per id length. The payload\nobject the size checks used to build moves to a test helper, where the size\ntests compare the node's figure with the real encoder's output.\n\nPer transaction on 5,000 one-input two-output transactions (median of 5):\nplanner 20.7 -> 1.0 us once root values are known, built-block measurement\n12.8 -> 2.5 us, pre-submit check 12.4 -> 1.5 us.\n\nRefs #974.",
+      "sha": "d10a1fbba075ba1d567d8b5ebc5e5742b2747bfe",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d10a1fbba075ba1d567d8b5ebc5e5742b2747bfe",
+      "message": "Simplify Slice 2 celestia-v1 contract wiring, manifest I/O, and tests\n\nAudit follow-up removing redundant checks, duplicate disk/RPC work, dead exports, and unnecessary test work:\n\n- Replace optional-bag params on RealContractDeploymentParameters and buildRealDaVerifierValidator with discriminated unions on daScheme, deleting three runtime guards and dead defaults.\n- Narrow fetchDaParamsUtxo and availability-challenge registration helpers to CommitteeMidgardValidators, removing three redundant undefined checks.\n- Eliminate double manifest reads/verifications in live manifest writes and deploy-reference-script-*, fail closed on liveContracts.daScheme before L1 RPC/hashing, fail fast in init before consuming the one-shot nonce if MIDGARD_CELESTIA_NAMESPACE is unset, and refuse celestia-v1 in generateDaLibp2pRuntimeManifest.\n- Hoist frozen per-scheme contract/role arrays in midgard-core, drop unused expectedDeploymentContractNamesForDaScheme re-exports, stop re-parsing verified manifests in prover-dispute-top-up, align JSDoc/ADR docs, and cut redundant contract compilation and emulator setup from Slice 2 tests.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:17:52Z"
+      "authorDate": "2026-12-03T20:57:48Z"
     },
     {
-      "sha": "ea62260768e8a9b2e9671433dcfe979c72820408",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ea62260768e8a9b2e9671433dcfe979c72820408",
-      "message": "Drop the unused label from the fault-proof history test helpers\n\nThe family history test support took a label on every transaction it checked and submitted, but nothing read it once the evidence dumps were removed. recordFamilyTransaction is renamed expectWithinEmulatorLimits and takes only the signed transaction. The submit returned by prepareFamilyHistory reuses it instead of repeating the same three expects. The local submit helpers in the retention and bootstrap tests also drop the label, and every caller is updated.\n\nEvery size and execution-unit expect against the emulator protocol parameters is kept, so each transaction is still checked against the same limits. The fault-proofs typecheck covers every caller, and the tests that use these helpers still pass, including the fabricated deposit and withdrawal lifecycles, the transition history tests and the installed transition-trace lifecycle.",
+      "sha": "b410dd9c8214e54a34b46dbee3ff7b05e2b1d07d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b410dd9c8214e54a34b46dbee3ff7b05e2b1d07d",
+      "message": "Support celestia-v1 manifest authoring, reference scripts, and protocol init\n\nWire celestia-v1 end-to-end across @al-ft/midgard-core, @al-ft/midgard-sdk, @al-ft/midgard-fault-proofs, mg-sequencer, and midgard-node-tools watcher journeys:\n\n- Bind validationDispute.disputeBondLovelace in finalized celestia-v1 manifests (where availabilityChallenge is null) and read it in parseContractDeploymentDisputeBondLovelace.\n- Make committee-only validators optional on MidgardValidators (with CommitteeMidgardValidators / requireCommitteeMidgardValidators for committee-only callers), omit them from celestia-v1 reference-script auth roles and atomic protocol init, and derive operator directory init output indices from builder callbacks.\n- Add MIDGARD_DA_SCHEME, MIDGARD_CELESTIA_NAMESPACE, MIDGARD_CELESTIA_MAX_BLOB_BYTES, and MIDGARD_DISPUTE_BOND_LOVELACE so fresh celestia-v1 deployments require no MIDGARD_DA_AVAILABILITY_* vars while manifest-attached nodes follow manifest.da.scheme and refuse config/scheme drift.\n- Pass null availabilityChallengePolicyId to correctionLock on celestia-v1, restore celestia-v1 manifests without committee contracts, and verify the full atomic init -> manifest -> operator activation -> CommitBlockHeader lifecycle under real Plutus V3 UPLC.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:15:01Z"
+      "authorDate": "2026-12-03T20:28:00Z"
     },
     {
-      "sha": "b6b7754392407823968fa7466cdfd86252605fb7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b6b7754392407823968fa7466cdfd86252605fb7",
-      "message": "Compare claimed and loaded admission payload ids in order\n\nloadClaimedPayloads no longer hex-encodes every claimed and loaded tx id into two Sets to compare them. It now requires the same number of rows and byte-equal ids at each position. claimBatchLease and the payload query both order by arrival_seq and tx_id, and arrival_seq is written only on insert, so the two lists are in the same order whenever they hold the same rows. The ordered check is at least as strict as the set check: duplicate, short, foreign-owner and missing-payload inputs still fail on the length or at the first differing position. tests/tx-admissions-claim-load.test.ts and the split claim/load case in the database tests still cover these cases. The error message and cause are unchanged.",
+      "sha": "2c3810e02a7e370ab5703892851b6ad217321295",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2c3810e02a7e370ab5703892851b6ad217321295",
+      "message": "Simplify Celestia DA client and mock, fix hot-path caching, crash recovery, and workspace plumbing\n\nAudit and streamline Slices 0-1 for simplicity, efficiency, and codebase-wide consistency:\n\n- Eliminate hot-path sync disk I/O and triple SHA-256 on resolveCelestiaDaReader cache hits by keying bounded single-slot caches on raw Celestia env fields (matching resolveSequencerDaPublisher) and deleting unused cacheKey/resolvedConfig plumbing in celestia-env.ts.\n- Stop pointless post-commitment failover across readRpcs once shareCommitmentV0 matches, precompute commitmentBase64 once per fetch, share validateHttpUrl with HttpCelestiaRpcAdapter, align HTTP status text with startup transient-retry classification, and handle empty programmatic overrides consistently.\n- Fix MockCelestiaBlobStore post-crash journal append corruption by truncating discarded partial index.jsonl tails, restore O(1) blob.Get lookup, drop redundant 1.8 MiB Buffer copy and cargo-culted writeChain, replace hand-rolled CLI parsing with node:util parseArgs, and consolidate decodeBlob validation.\n- Move createWatcherDaReaderFromManifest ahead of SQLite/native-MPF allocation in mg-challenger to prevent resource leaks on invalid Celestia config.\n- Wire @al-ft/midgard-da into all 4 Dockerfiles, test lanes, watcher CI triggers, devnet dist-freshness, package test prerequisites, .env.example, README, and modular-da-backend decision doc; deduplicate test envelope fixtures and add 2nd-restart crash-recovery coverage.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:03:30Z"
+      "authorDate": "2026-12-03T18:43:41Z"
     },
     {
-      "sha": "bebaebb1d3a351c3b588db1850419c05d826e52a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bebaebb1d3a351c3b588db1850419c05d826e52a",
-      "message": "Shorten the watcher journal growth test and drop its last bare imports\n\nThe journal growth test now runs 10,000 retry cycles instead of 100,000, keeping the warm-up, the exact live-row and row-count assertions, the page bound, the restart checks and the timeout. A leaked row fails the row counts at any cycle count, and a row leaked into another table fails the page bound well before 10,000 cycles: one near-empty row per cycle reaches 170 pages against a bound of 48. The file drops from about 16 seconds to under 2 seconds locally. The fixture comment that described the old cycle count now says tens of thousands.\n\nThe four side-effect imports left in the watcher sources are removed, from the fault decision bridge, the deployment identity facade and the watcher runtime facade. Each loaded only a re-export file with no load-time code, and every module those files re-export is still reached through named imports. This changes the load order of the runtime modules: the published index entry no longer loads runtime/config.ts, the CLI and replayed-ledger entries are unchanged, and from the dynamically imported watcher runtime the re-export files drop out and the remaining modules load in a different order, while every import cycle is entered as before. The built CLI prints the same help, and a start against a missing config fails with the same error after loading the runtime chunk. The watcher fast tests, the journal busy requeue test and the fault-proofs module evaluation order test pass.",
+      "sha": "aecfe5005d95fe9dcb348f4ffc745b9875be0a6a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/aecfe5005d95fe9dcb348f4ffc745b9875be0a6a",
+      "message": "Add Celestia read failover, token-file auth, and unified env loader\n\nUnify Celestia RPC environment parsing across mg-sequencer and midgard-replica into @al-ft/midgard-da, add multi-endpoint sticky read failover (readRpcs) with local commitment-mismatch fallback, enforce 0600 permissions on CELESTIA_AUTH_TOKEN_FILE / CELESTIA_READ_AUTH_TOKEN_FILE, isolate write vs read bearer tokens, and fix resolveCelestiaDaReader caching on CELESTIA_RPC_AUTH_TOKEN instead of CELESTIA_AUTH_TOKEN.\n\nVerified via TDD regression-first tests (red before fix, green after), two-axis code review, build + boundary receipts, tsc, eslint --max-warnings=0, prettier, module-size ceilings, 24/24 midgard-da tests, and downstream Celestia suites in mg-sequencer (2/2), mg-challenger (2/2), and midgard-fault-proofs (7/7).",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T21:00:02Z"
+      "authorDate": "2026-12-03T18:15:13Z"
     },
     {
-      "sha": "ad0decd2acd724495c206c0744d25bb970d92826",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ad0decd2acd724495c206c0744d25bb970d92826",
-      "message": "Share identical fault-proof helpers and use the core out-ref label\n\nThe script-integrity-hash-mismatch and unused-script-witness provers each kept a copy of purposeScriptHashes, witnessesDecode and their readItem helper. These copies now live in direct-purpose-family/script-purposes.ts, which both families already import. readItem's error no longer names a family. purposeScriptHashes catches that error and returns null, so the message never reached a caller.\n\nverifyMpf moves next to proofSteps in mpf-proof-steps.ts. The input-existence forced artifact and withdrawal-mistag preparation now import it instead of keeping identical copies.\n\nThe output-scan control datum encoder was written out three times. The resolved-output and transaction-output families now re-export the output-reference-script-decoding encoder under their existing names, so no caller changes. The fields are the same in all three. The one textual difference, Buffer.from on a peak hash, changes nothing because the hash is always a Buffer.\n\nThe validation-trace-dispute tests and two field-carriage tests each defined their own outRefOf. They now call outRefLabel from @al-ft/midgard-core/out-ref, which most of the package's tests already use. Every argument is a live emulator output or an out-ref read from a signed transaction, so the label's validation does not fire.\n\nThe provers' replay and installed-lifecycle tests, the withdrawal-mistag, input-existence, output-reference, resolved-output and transaction-output tests, the module evaluation order test and the affected dispute tests still pass.",
+      "sha": "5e73ba7dacaba11218c976a1136ccb13092c9506",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5e73ba7dacaba11218c976a1136ccb13092c9506",
+      "message": "Upgrade MockCelestiaServer with v0.34.4 validation, persistence, and standalone CLI\n\nPort protocol validation, disk-backed persistence, fault-injection controls, and a standalone CLI from mdl2's MockCelestia into @al-ft/midgard-da so local testing and upcoming devnet orchestration exercise strict celestia-node v0.34.4 semantics without external binaries.\n\nVerified build, installed-package boundary (import/require/bin), tsc, eslint --max-warnings=0, prettier, module-size ceilings, 21/21 midgard-da tests, and downstream Celestia suites in mg-sequencer, mg-challenger, and midgard-fault-proofs.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T20:59:15Z"
+      "authorDate": "2026-12-03T17:45:41Z"
     },
     {
-      "sha": "63f6180cf4e4e5408f83c49aa6091a9e9cbb2aae",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/63f6180cf4e4e5408f83c49aa6091a9e9cbb2aae",
-      "message": "Remove the last side-effect imports in core and validation\n\nRemove the last bare import lines in midgard-core and midgard-validation. script-proof, validation-trace and finalized.validate-finalized-da imported modules they never use by name. Those modules hold only declarations, and finalized.validate-finalized-contracts is still loaded by name from finalized.verify-finalized-deployment-manifest. So the script-proof, validation-trace, validation-dispute and rejection-reason entries now load fewer modules and export the same names.\n\ncek-data-tree now imports its two helpers from the modules that define them, as cek-constant.semantic-uplc-constant already does, instead of through the cek-constant barrel. This removes the cycle between cek-data-tree, cek-constant and cek-constant.semantic-uplc-constant. The nine bare imports at the top of cek-constant and the bare resolver-index import in validation-machine-data only fixed the order inside that cycle, so they go too. The barrel keeps every re-export.\n\nThe ordered-collection Aiken golden generator drops the eight bare imports its two parts already import by name, and keeps the import of the part that does the work.\n\nNo package and no module with load-time code stops loading anywhere, and the remaining import cycles are entered and evaluated in the same order. Importing and requiring every export of both packages in a fresh process gives the same keys as before. The script-proof, validation-trace, cek-constant, cek-data-tree, plutus-data-iterative and module-evaluation-order tests still pass. The golden check still checks the same files and still fails when a bound Aiken constant is edited.",
+      "sha": "b93168c8ab7f7c5a5c159688a2d4d27e3e9a5e80",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b93168c8ab7f7c5a5c159688a2d4d27e3e9a5e80",
+      "message": "fix(demo): drop the stale @al-ft/midgard-da entry from mg-node's lockfile importer\n\nmg-node's package.json does not depend on @al-ft/midgard-da, but the\nlockfile still listed it for that importer, so every\n`pnpm install --frozen-lockfile` failed with ERR_PNPM_OUTDATED_LOCKFILE and\neach workflow that installs the workspace stopped there.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T20:57:36Z"
+      "authorDate": "2026-12-03T17:42:32Z"
     },
     {
-      "sha": "d5415a0e4ee1771720be57105c4bd7f916b443b5",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d5415a0e4ee1771720be57105c4bd7f916b443b5",
-      "message": "Remove the old zero-input and invalid-range step builders\n\nDelete the root zero-input step 01 and step 02 builders and the root invalid-range step 02 builder (six files, 1,276 lines). Production builds these steps with src/zero-input/submit-step-01.ts, src/zero-input/submit-step-02.ts and src/invalid-range/submit.ts. The old copies were reachable only through the diagnostic test submitters and one emulator test, so that test covered code production never runs.\n\nThe emulator ledger-rules test loses its two zero-input cases. The zero-input wrongful-rejection lifecycle test and the zero-input honest-commitment test cover the same path on the production builders: accepted and forced step 01, step 02, the permanent mint, removal, and the builder and on-chain refusals. The invalid-range case stays and now finishes on the production step 02 builder, with the contracts, category id and evidence the workflow passes. It still checks every transaction of the correction path for fit.\n\nWith the builders gone, the zero-input deployment-contract resolver and its result type had no caller and are removed, together with the zero-input inclusion fixture only the deleted cases used. The test now imports the removal submitter from its declaring module rather than the package barrel, so its lint-baseline entry goes, and its module-size cap drops to the file's new length. The workflow adapter registration rows now name the production builder files.",
+      "sha": "5deb2412823e2db05bc48e1698cf0aa832338d97",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5deb2412823e2db05bc48e1698cf0aa832338d97",
+      "message": "test(sequencer): bound the CPU tick trail by what two readings can produce\n\nThe submit-ingress load test compared the process CPU total with the main\nthread's over an interval and allowed the process total to trail by one\ntick. The kernel floors user and system time to ticks separately, for the\nthread and for the process, at both ends of the interval, so the trail can\nreach three ticks. CI read 29 process ticks against 31 thread ticks.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-29T20:50:54Z"
+      "authorDate": "2026-12-03T08:41:44Z"
     }
   ],
   "contributors": [
@@ -424,7 +424,7 @@
     },
     {
       "week": 1771113600,
-      "total": 13
+      "total": 14
     },
     {
       "week": 1771718400,
@@ -432,15 +432,15 @@
     },
     {
       "week": 1772323200,
-      "total": 24
+      "total": 26
     },
     {
       "week": 1772928000,
-      "total": 35
+      "total": 36
     },
     {
       "week": 1773532800,
-      "total": 28
+      "total": 29
     },
     {
       "week": 1774137600,
@@ -448,27 +448,27 @@
     },
     {
       "week": 1774742400,
-      "total": 29
+      "total": 30
     },
     {
       "week": 1775347200,
-      "total": 39
+      "total": 42
     },
     {
       "week": 1775952000,
-      "total": 31
+      "total": 28
     },
     {
       "week": 1776556800,
-      "total": 17
+      "total": 28
     },
     {
       "week": 1777161600,
-      "total": 26
+      "total": 10
     },
     {
       "week": 1777766400,
-      "total": 33
+      "total": 19
     },
     {
       "week": 1778371200,
@@ -476,19 +476,19 @@
     },
     {
       "week": 1778976000,
-      "total": 10
+      "total": 12
     },
     {
       "week": 1779580800,
-      "total": 0
+      "total": 1
     },
     {
       "week": 1780185600,
-      "total": 25
+      "total": 26
     },
     {
       "week": 1780790400,
-      "total": 17
+      "total": 32
     },
     {
       "week": 1781395200,
@@ -508,7 +508,7 @@
     },
     {
       "week": 1783814400,
-      "total": 9
+      "total": 11
     },
     {
       "week": 1784419200,
@@ -516,15 +516,15 @@
     },
     {
       "week": 1785024000,
-      "total": 155
+      "total": 197
     },
     {
       "week": 1785628800,
-      "total": 2
+      "total": 190
     },
     {
       "week": 1786233600,
-      "total": 0
+      "total": 9
     },
     {
       "week": 1786838400,
@@ -532,15 +532,15 @@
     },
     {
       "week": 1787443200,
-      "total": 0
+      "total": 1
     },
     {
       "week": 1788048000,
-      "total": 0
+      "total": 3
     },
     {
       "week": 1788652800,
-      "total": 45
+      "total": 46
     },
     {
       "week": 1789257600,
@@ -548,19 +548,19 @@
     },
     {
       "week": 1789862400,
-      "total": 172
+      "total": 174
     },
     {
       "week": 1790467200,
-      "total": 133
+      "total": 210
     },
     {
       "week": 1791072000,
-      "total": 465
+      "total": 482
     },
     {
       "week": 1791676800,
-      "total": 269
+      "total": 69
     },
     {
       "week": 1792281600,
@@ -580,15 +580,15 @@
     },
     {
       "week": 1794700800,
-      "total": 228
+      "total": 133
     },
     {
       "week": 1795305600,
-      "total": 181
+      "total": 226
     },
     {
       "week": 1795910400,
-      "total": 95
+      "total": 211
     }
   ]
 }
