@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T15:27:10.893Z",
+  "fetchedAt": "2026-12-07T18:53:04.267Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "d9e40095209ce32ce167f6ec05830d9b69fa0305",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d9e40095209ce32ce167f6ec05830d9b69fa0305",
-      "message": "feat: extract @al-ft/midgard-mpf-native and wire native Rust MPF + binary SQLite into LedgerStore (#1001)",
+      "sha": "e351aaa019130c7f844a0170de58b33ab29c9213",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e351aaa019130c7f844a0170de58b33ab29c9213",
+      "message": "feat(bridge): isolate bridged L1 assets in domain-separated L2 policy namespace\n\nDerive every bridged L1 native-asset policy ID on L2 via\nblake2b_224(0xff || \"MidgardBridgedL1PolicyV1\" || l1_policy_id) so bridged\nL1 assets cannot collide with any Plutus V1/V2/V3/native L2 minting policy,\npreserving full L2 minting support while rejecting non-bridged L2 assets\nfrom L1 withdrawal settlement.\n\n- On-chain (Aiken): add bridged_asset_v1 with O(P log P) duplicate-rejecting\n  merge sort, project deposit assets into derived L2 policy IDs in\n  transition-trace proof/deposit-value, and fuse single-pass L2->L1 matching\n  and sorting in withdrawal-mistag step-03 and step-04 within the 13.2M mem\n  budget at 100 distinct policies.\n- Off-chain consensus & proofs: add deriveBridgedL1PolicyId in midgard-core,\n  update deposit projection (midgard-validation), withdrawal value matching\n  (midgard-sdk), transition-trace yield data, agreement vectors, and\n  downstream sequencer/challenger/fault-proof tests.\n- Node, SDK & CLI: persist L2->L1 bridged policy mappings in midgard-l1-follower\n  (node_l1_bridged_policies), serve bounded GET /bridged-policies on mg-node,\n  add client-verified chunked lookup and pure-ADA balancing in lucid-midgard,\n  and translate bridged assets automatically in midgard-user-cli withdrawals.\n- Docs: update protocol-decisions, node-sequencer-challenger-architecture,\n  and midgard-user-cli README.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T19:30:06Z"
+      "authorDate": "2026-12-07T17:01:28Z"
     },
     {
-      "sha": "3168c386c6e92ebb795b5d0901b52917fda70fa2",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3168c386c6e92ebb795b5d0901b52917fda70fa2",
-      "message": "perf(node): let admissions gather for 10 ms when the validation queue is short\n\nEvery admission woke stateful validation, and a wake started another\ndrain loop whenever a slot was free, so below saturation each batch held\none or two txs. A batch is one database transaction and costs about 2 ms\nof main-thread time whatever it holds.\n\nA wake now starts a loop only when none is live. A loop whose batch\nemptied the queue returns if another loop is live; otherwise, if a wake\narrived meanwhile, it waits 10 ms and takes what gathered. A full batch\nis still followed by the next at once, and the tick still adds loops\nwhen batches fill. Only the first appearance of a verdict on /tx-status\nwaits for the pause; the 202 does not.\n\nMeasured on one development machine (emulator provider, Postgres on\nloopback, 414-byte 1-in/2-out txs, 15 s of load, other benchmarks\nrunning on other cores), before -> after:\n\n  offered/s  batches  main thread us/tx  Postgres us/tx  event loop busy\n  500        4,092 -> 934, 827   1,739 -> 843, 947   887 -> 324, 303   0.83 -> 0.40, 0.44\n  2,000      (not re-run) -> 722   450 (issue table) -> 316   225 -> 133   0.87 -> 0.60\n\nAt saturation the pause is not reached (about 100 batches in 15 s both\nways). Admitted per second at 5,500 and 6,000 offered was 5,065 and\n4,889 before and 4,750, 5,072 and 4,633 after: one run each, within the\nspread of these runs, so no change is shown either way.\n\nThe wake test now pins that a wake starts no second loop while one is\nlive; turning the wake's limit back to the slot count makes it fail.\n\nRan: tests/tx-queue-drain-slot, pending-pool-give-back,\nadmission-shedding, admission-input-claims, l2-peer-admission,\nl2-peer-routes, l2-peer-forwarder (7 files, 35 tests, passed); tsc for\nmidgard-node; ESLint and prettier on the two files.\n\nRefs #980",
+      "sha": "9b83d851925f494c46df06c3633e479d457e3c25",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9b83d851925f494c46df06c3633e479d457e3c25",
+      "message": "feat(state-queue): eliminate 10k-block deadlock with concurrent tail/head mutations, O(1) projection, and hybrid commit pacing\n\nResolves Launch Blocker #1 (state-queue deadlock above 10,000 blocks) with zero L2 throughput loss:\n\n- On-chain & SDK: decouple tail commits (`CommitBlockHeader`) from root/head merges (`MergeToConfirmedStateV1`) so commits no longer require the root/head UTxO; gate both on `correction_lock == Idle` while allowing commits behind `Challenged` heads; remove dead `get_confirmed_state_root` helper (`plutus.json` unchanged).\n- O(1)/O(Δ) L1 state-queue projection & snapshot consistency: persist incremental state-queue projection (`node_l1_state_queue_outputs` / `node_l1_state_queue_health`), run all pure-read multi-statement queries in `REPEATABLE READ READ ONLY` snapshots, move hot paths (`block-commitment`, `merge`, `retention-sweeper`, `operator-inspection`, `native-mpf-startup`, `landed-blocks`) off O(N) full-queue walks, and add cursor pagination.\n- Hybrid commit pacing & production strike timers: default `WAIT_BETWEEN_BLOCK_COMMITMENT` to 900_000 ms (15 min) on production profiles (1_000 ms on testing/devnet), committing early on full block (`COMMIT_MAX_L2_TX_COUNT` or DA payload byte cap) or pending L1 user event at the 10-min clamp (600_000 ms); bump production `new_shift_inactivity_grace_period_ms` (20 min) and `user_events_negligence_timeout_ms` (30 min), regenerate `onchain/aiken/env/*.ak`, `generated-deployment-profiles.ts`, `docs/public-testnet-parameters.md`, and `alert-rules.yml`.\n- Replica & verifier scaling: add O(Δ) `BlockQueueOverlay`, per-`FactStore` memoization, single-pass `canonical-json` streaming, and CML handle cleanup.\n- Verification: add real-UPLC concurrent commit+merge & `correction_lock` emulator tests, real-Postgres commit-pacing and SQL EXISTS retention pruning tests, and O(1) projection/rollback/fraud tests.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T19:29:01Z"
+      "authorDate": "2026-12-06T23:02:23Z"
     },
     {
-      "sha": "69642afcd11c6d1504d7a069aa14f031bb48e992",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/69642afcd11c6d1504d7a069aa14f031bb48e992",
-      "message": "perf(node): read landed outputs by one unnest per block, not one scan per out-ref\n\nThe reader of outputs that confirmed_ledger does not hold joined each\nout-ref to its landed block through the GIN index and then located the\noutput with array_position over the block's produced_outrefs. A commit\nwhose 10,000 inputs were produced by one landed, unfolded 10,000-tx\nblock therefore scanned a 20,000-element array 10,000 times.\n\nThe statement now selects the blocks that produced any requested out-ref\n(GIN overlap), unnests each such block's out-refs and outputs once, and\njoins them to the out-refs. It stays one statement on one snapshot.\n\nMeasured on one development machine, Postgres 17.6, 10,000 out-refs,\nlanded rows of 5, 10,005 and 20,000 outputs: the old statement took\n6,935 and 6,963 ms, the new one 92 and 83 ms, with identical rows. In\nthe 10,000-tx commit benchmark the old statement was 3,347 ms of a\n9,739 ms commit.\n\nRan: tests/ledger-outputs-fold-race, landed-blocks-ledger-reads,\nconfirmed-ledger-temporal, landed-blocks-fork-sim and\nmpf-native-owner-persisted-restore (5 files, 14 tests, passed); ESLint\nand prettier on the file. The commit benchmark was not re-run on this\ncommit.\n\nRefs #978",
+      "sha": "1ed580c70ba3ca66c0b9b60b8a743f0482b28590",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1ed580c70ba3ca66c0b9b60b8a743f0482b28590",
+      "message": "Merge canonical: Custom-network seed wallets in lucid-midgard",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T19:13:05Z"
+      "authorDate": "2026-12-06T20:31:49Z"
     },
     {
-      "sha": "6839b2fd43916a07f62bad69943b60fcc159ba68",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6839b2fd43916a07f62bad69943b60fcc159ba68",
-      "message": "docs: add ADR for mg-sequencer, mg-node, and mg-challenger architecture (#1000)",
+      "sha": "926024b09cef6ed24ed8bf85faf2631dad029f41",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/926024b09cef6ed24ed8bf85faf2631dad029f41",
+      "message": "Merge canonical: Celestia authority audit cleanup and libp2p node transport\n\nCanonical trimmed the two over-cap test files itself, so its versions\nreplace this branch's split files. The payload announcement stays a\nprivate part of the payload-insert module, as on this branch, and now\ntakes the payload hash its caller already verified.\n\nAlso renames two sequencer modules whose names described content this\nbranch removed: `write-behind.service.ts` and `transition-roots.ts`.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T19:11:02Z"
+      "authorDate": "2026-12-06T18:08:25Z"
     },
     {
-      "sha": "58ae1449f7cd8a7c259d74941dcbc278b6367d7d",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/58ae1449f7cd8a7c259d74941dcbc278b6367d7d",
-      "message": "perf: deliver Wave 3 Tier 2 optimizations (#986-#995)\n\n- #987: Remove bogus selectedTxCount * 32 commit-tx size cap and duplicate plan re-iterations\n- #988: Remove CML WASM crossings from midgard-validation/src\n- #989: Add === fast path to isMidgardConsensusProfile and zero-hex commit DA sizing\n- #990: Add byte-aware and idle-worker-aware submit-check-pool dispatch\n- #991: Skip redundant Phase B redeemer re-audit on normal txs and make value-and-mint zero-alloc for ADA-only txs\n- #992: Converge POST /tx/evaluate in 1 round on unchanged drafts and add chunked getTxStatuses to lucid-midgard\n- #993: Memoize decodeTransactionMaterial, parallelize watcher root builds, drop double DA unwrap/re-encode, and index withdrawal detectors\n- #994: Batch N+1 member locking and unnest bulk inserts in preparePendingSubmission\n- #995: Add synchronous currentDurableRoot(), drop unused native MPF pathHydration/uniquePaths work, and make Rust generated_bytes O(1)\n- #986: Cache pending withdrawal outrefs and follower write gate applied view, and combine checkViewAndLockGate into one CTE",
+      "sha": "25c8e5fc6623a1dfd8aa4248bba63fded10514dd",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/25c8e5fc6623a1dfd8aa4248bba63fded10514dd",
+      "message": "refactor: final review pass over the cleanup branch\n\nRemove what the branch left unreachable or stale:\n\n- mg-sequencer: the commit planner's latency budget could never fire\n  (no caller set a limit); drop the option, the estimate fields and the\n  log field. `submit-l2-transfer` config no longer carries an optional\n  node endpoint that every caller supplies.\n- mg-challenger: drop six index re-exports nothing imports, and name the\n  supervisor's queue timestamp `queuedAtMs`.\n- midgard-node-tools: drop a second manifest verification in the DA\n  services start path; the caller has already verified it. Set the\n  Vitest transform target to es2022 so `contrib test --changed` can\n  list files that reach a top-level-await fixture from source.\n- contrib: remove the unused `postgresServerVersion`, rename the\n  `not-reached` status to `nothing-related`, and say when an empty\n  selection ran the whole suite.\n- pre-commit hook, preflight and commit-paths format the same demo\n  files `format-check` checks (mjs, cjs, package.json, tsconfig).\n- state-queue validator tests: drop mutation cases that asserted\n  checks the validator no longer makes.\n- docs: reword the emulator lane and `--changed` descriptions to match.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T18:39:43Z"
+      "authorDate": "2026-12-06T18:02:28Z"
     },
     {
-      "sha": "3075a14fca361f92a3ba90f17817d6260e4a789b",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3075a14fca361f92a3ba90f17817d6260e4a789b",
-      "message": "Name the light-load validation cost among the ingress follow-ups",
+      "sha": "6cdbb57223a3cb62b13c531a6dd660561dc3ffa7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6cdbb57223a3cb62b13c531a6dd660561dc3ffa7",
+      "message": "Accept Custom networks when selecting a lucid-midgard seed wallet\n\n`selectWallet.fromSeed` refused a node that reports `network: \"Custom\"`,\nalthough the provider and the builder have resolved Custom to network\nid 0 since 3d4508d0c. The package kept three separate lists of known\nnetworks and that fix reached two of them.\n\n`isKnownNetwork` is now the one list. The provider's network id, the\nbuilder's default network id and the seed wallet's network all read it,\nso a network known to one is known to all. An unknown network name is\nstill refused for a seed wallet, even with an explicit network id.\n\nRefs #1010",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T17:55:42Z"
+      "authorDate": "2026-12-06T17:43:58Z"
     },
     {
-      "sha": "3381cabed460d192ff3b8053de98415f3e0bda06",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3381cabed460d192ff3b8053de98415f3e0bda06",
-      "message": "Trust internal boundaries and eliminate redundant validation and recomputation\n\nRemove redundant re-validation, re-hashing, re-decoding, re-encoding, and\nspeculative internal guards across all workspace packages while preserving\nexternal and protocol trust boundaries:\n\n- midgard-core: drop canonical CBOR re-encode roundtrips after strict decoders,\n  use multi-part blake2b helpers, accept decoded summary in consensus validation\n- midgard-validation: reuse decoded output CBORs and Phase A candidates across\n  consensus validation, Phase B, ScriptContext encoding, and event replay; drop\n  redundant inline native-script, redeemer, and evaluator self-checks\n- midgard-node (TS + Rust MPF owner): replace 7-trie DA payload re-hashing and\n  hex sizing with expected roots and O(1)/O(N) arithmetic, single-query pending\n  event counts, remove own-DB SHA-256/CBOR/CML re-verification across commit,\n  merge, attestation, settlement, foreign replay, and pending finalizations,\n  remove per-node regex validation in native MPF owner\n- da-committee-node: revive Postgres JSONB in-place without stringify/re-parse,\n  persist blockTimeMs on header records, drop redundant Ed25519 re-verification\n  of own persisted signatures and duplicate peer verification, make proof\n  artifact derivation build only the requested trie without 9-trie re-checks\n- midgard-l1-follower & l1-node-transport: skip post-seen protocol-init checks\n  on roll_forward, deduplicate cursor reads, hoist UTF-8 codecs, add zero-alloc\n  CBOR skip for readRaw\n- midgard-watcher: fix N+1 SQLite reads in tx.rows, skip append read-back\n  re-parse/HMAC when revision steps by 1, cache deployment files per app\n- lucid-midgard, midgard-sdk, midgard-fault-proofs: replace dummy Ed25519\n  signing in fee estimation with exact CBOR byte-length arithmetic, delete\n  merge redeemer self-decoding, make DA availability commitment/planning\n  single-pass, fix PHAS trie WeakMap caching and drop proof.verify self-checks",
+      "sha": "668f398fd6a27141bb7de453c5559446d11fd494",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/668f398fd6a27141bb7de453c5559446d11fd494",
+      "message": "refactor: audit cleanup for celestia-v1 authority, libp2p host, and watcher journeys",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T17:15:07Z"
+      "authorDate": "2026-12-05T19:34:58Z"
     },
     {
-      "sha": "86ec66a471713a596f21acc30e4663f994c1b7bd",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/86ec66a471713a596f21acc30e4663f994c1b7bd",
-      "message": "Bring the HTTP and parameter docs up to the current defaults\n\nThe rate limits, the block ex-units budget and the submit check worker\ncount changed in code without their documents. The per-worker check\nrates now include the commit material the check derives.",
+      "sha": "793b245410e8795080bfe82e3a1f83b90f3946b7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/793b245410e8795080bfe82e3a1f83b90f3946b7",
+      "message": "Merge canonical: state-correction removal and Celestia authority signer\n\nBrings in 3746a18ce (state-correction JSON-reconciliation commands\nremoved, journey runner renamed to run-all-journeys) and 505907896\n(celestia-v1 DA verifier requires the celestia_authority key hash in\nrequired_signers).\n\nConflict resolution:\n- The state-correction commands, tests and finalize-summary flags are\n  gone here too. This branch registers commands from\n  index.commands-*.ts, so the removal is ported there:\n  index.commands-state-correction.ts is deleted and\n  index.commands-e2e.ts loses the nine --state-correction-* options.\n- mg-challenger replayed-ledger.ts stops re-exporting seven follower\n  names whose only users were the deleted state-correction runner.\n- modular-da-commit.test.ts keeps this branch's removal of the\n  environment-keyed cache test; canonical's other edits to the file\n  merged cleanly.\n- module-size-exceptions.json takes canonical's side.\n\nBeyond the conflicts: 505907896 took two test files past the 500-line\nlint cap (celestia-init-and-manifest.test.ts at 536,\nda-verifier.test.ts at 513), which the commit hook refuses. Both are\nsplit as moves with no assertion changed: the manifest config-drift\nassertions go to celestia-init-and-manifest.config-drift.ts and the\ncodec unit tests to da-verifier.codecs.test.ts.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T16:35:31Z"
+      "authorDate": "2026-12-05T19:10:22Z"
     },
     {
-      "sha": "cc3e020401bbe14b6b725549fd9008953cfcc250",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/cc3e020401bbe14b6b725549fd9008953cfcc250",
-      "message": "Restore the submit check pool's batching\n\nThe canonical branch made the pool post each body at once whenever a\nworker is idle and split groups into chunks of 8. On this branch a check\nalso derives the commit material, so with eight workers one is nearly\nalways idle and every body becomes its own message; at saturation those\nmessages crowd validation off the main thread.\n\nInterleaved runs on the merged tree, 6,000 offered per second:\n4,630 accepted per second (p99 237 ms) with that batching, 5,660 (p99\n59 ms) with a body waiting up to 1 ms for others to share its message.\nAt 500 offered the immediate post answers in 1.2 ms against 2.0 ms.\n\nThe design doc records the choice and carries the measurements of the\nmerged tree.",
+      "sha": "505907896ba2fe21d02dd57d4fc95d8ecfc35190",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/505907896ba2fe21d02dd57d4fc95d8ecfc35190",
+      "message": "feat(da-verifier): require celestia_authority PKH in required_signers for celestia-v1",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T16:35:25Z"
+      "authorDate": "2026-12-05T18:46:14Z"
     },
     {
-      "sha": "8efb2aee5ca44d7ae8511324282911242f125f73",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8efb2aee5ca44d7ae8511324282911242f125f73",
-      "message": "Format two test files the merge touched",
+      "sha": "8ed6a733a7acb0aa4d47a0989d38e2624ddf0d09",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8ed6a733a7acb0aa4d47a0989d38e2624ddf0d09",
+      "message": "refactor(contrib): test selection is Vitest's own, by git ref\n\n`contrib test --related PATH...` asked a hand-written import-graph probe\nwhich tests a change reaches. `contrib test --changed REF` asks Vitest\n(`vitest list --changed=REF`, from source so imports into other packages\nare visible) and runs the files it relates to what git reports changed\nsince the ref. Preflight runs it for each changed package and its\ndependents, and runs the whole suite of every blueprint-reading package on\na contract change, which no import leads to.\n\nThe probe, its graph and the opt-in test result cache built on that graph\n(`--cached`, `test-cache`) are deleted.\n\nThe selection follows imports only: a test that depends on a file by name\nis no longer selected when that file changes. CI runs whole suites.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T15:10:02Z"
+      "authorDate": "2026-12-05T18:32:41Z"
     },
     {
-      "sha": "e46badc4ba3c0a5dde5a07f24368d4a2e9ab7dbd",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e46badc4ba3c0a5dde5a07f24368d4a2e9ab7dbd",
-      "message": "Merge the canonical branch into the in-memory pending pool work\n\nTakes the Wave 2 pipeline work. Where both sides solved the same thing,\none mechanism stays:\n\n- Phase A at the tx queue: the commit material the pending pool carries\n  already holds the checked candidate, so the submit-check to tx-queue\n  Phase A cache is not taken. The duplicate consensus check it removed\n  is skipped here too.\n- Phase B and /tx/evaluate run on the native evaluator; the validation\n  pool is left serving import checks only.\n- Own-block DA payload: landing takes the payload the commit prepared,\n  so prebuilding it outside the write gate is not taken. The clean\n  own-block fast path is.\n- Transaction root value: the planner's explicit map is the one path. It\n  takes the stored value from commit material where there is one, and\n  the per-buffer memo is removed.\n- Commit Phase A: transactions with material take their stored\n  candidate; the rest go through the batched validation.\n- The transactions MPF and raw transaction root are gone on both sides,\n  and with them the counted root's PHAS root.\n- Transaction status reads its facts in one query, without the removed\n  admissions table; the pending pool supplies the admission status.\n- The follower wakes the tx queue after a published recompute.",
+      "sha": "3746a18ce437b999bb82e3a1da399118c87ef358",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3746a18ce437b999bb82e3a1da399118c87ef358",
+      "message": "refactor(node-tools): remove state-correction JSON-reconciliation bloat, keep live 52-family journey runner",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T15:06:09Z"
+      "authorDate": "2026-12-05T16:54:04Z"
     },
     {
-      "sha": "25bf1edc3fdc555aee3b5558fc087f9a0d4030cd",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/25bf1edc3fdc555aee3b5558fc087f9a0d4030cd",
-      "message": "Mark the research doc's paths in other repositories as external\n\nThe parallel stateless validation research cites source files in the\nsystems it surveys. The doc-link check read those as paths in this\nrepository and failed on 24 of them. Each paragraph that cites one now\ncarries the external marker the check provides for this.",
+      "sha": "1f66847f8c18b604040ed9e99f3be2c57a996ae8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1f66847f8c18b604040ed9e99f3be2c57a996ae8",
+      "message": "fix(contrib): the reach probe graphs only imports that resolve to a file\n\nA Node builtin (node:events, path) or a package the probed package cannot\nresolve stayed as written in the transformed module's dependency list. The\nprobe joined it onto the package root, so the reach reported\n\"missing on disk: demo/<package>/node:events\" for every such import.\n\nA resolved import is a path from the root or under /@fs/. Anything else is\nresolved as a relative import or dropped.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T14:47:29Z"
+      "authorDate": "2026-12-05T16:41:56Z"
     },
     {
-      "sha": "87742f9ba60af0a44689ebd951bf5afc74d06443",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/87742f9ba60af0a44689ebd951bf5afc74d06443",
-      "message": "Accelerate Wave 2 validation, commit, DA, HTTP, and peer-sync pipelines\n\n- Route admission Phase B, commit Phase B, and parallel /tx/evaluate directly to the native Rust EvalPool; shrink ValidationPool to import-check sizing; share Rc AST and cached cost models with zero-discharge non-strict evaluation in uplc-evaluator\n- Cache Phase A validated candidates across submit-check -> tx-queue (omitting duplicate txCbor copies over IPC), remove duplicate consensus validation, and dispatch immediately on idle submit-check workers\n- Add 12-precondition clean own-block fast path in l1-follower recompute (single-query DB verification), prebuild own DA payloads outside the write gate, make /tx/evaluate read MempoolLedgerCache lock-free, and wake DA/commit fibers on L1 head changes\n- Delete vestigial transactionsMpf/rawTxRoot, batch commit Phase A, parallelize LedgerValue.read and microtask-batch workerLedger.readNodes, cache commit witness context, and raise default block ex-units budget to 100x\n- Eliminate redundant Postgres roundtrips (adaptive 0ms idle linger, single-query claimBatchLease, drop nested SAVEPOINTs, partial mempool indexes, unified tx-status), add HTTP zstd/gzip JSON compression, unify keepAliveTimeout, raise default rate limits, and cut lucid-midgard RTTs\n- Default DA payload envelope to zstd with zero-copy Buffer views, replace watcher O(N^2) stream framing with shared da-stream-codec, add BoundedChunkTransferCache with chunk-hash memoization, add committee_da_payloads.payload_cbor bytea storage, parallelize chunk fetches, and optimize l2-peer protocol + zstd tx forwarding\n- Fix strict tsc issues exposed across midgard-validation and midgard-node",
+      "sha": "7e0c075c6aa53c9a3e649669c25810a9cdcaee97",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/7e0c075c6aa53c9a3e649669c25810a9cdcaee97",
+      "message": "Merge canonical: state-correction e2e runner\n\nConflicts and adaptations:\n\n- node-tools CLI: this branch registers commands through\n  index.commands-*.ts functions, so index.registration-6/7 stay deleted. The\n  --state-correction-bundle option is ported into index.commands-e2e.ts and the\n  new e2e-state-correction-run command lives in\n  index.commands-state-correction.ts.\n- mg-challenger barrels: re-export only the names the new runner imports.\n- The runner's recovery drills no longer pass journal authentication keys,\n  which this branch removed from the watcher journal and queue.\n- Imports of the removed e2e-state-correction-reconciliation barrel point at\n  the modules that define the names.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T14:28:15Z"
+      "authorDate": "2026-12-05T05:25:24Z"
     },
     {
-      "sha": "a2726bc321c645e0fbb6646e9bbdb39a12588cd6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a2726bc321c645e0fbb6646e9bbdb39a12588cd6",
-      "message": "Merge the canonical branch into the in-memory pending pool work",
+      "sha": "17ba1207f59a7f0677c3e2b1b61f1d442f0b66eb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/17ba1207f59a7f0677c3e2b1b61f1d442f0b66eb",
+      "message": "feat(node-tools): add e2e-state-correction-run runner, bundle handoff, and protocol authority fixes",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T13:08:43Z"
+      "authorDate": "2026-12-05T03:24:53Z"
     },
     {
-      "sha": "10f483f1b84668da4b8cdae68d95b36c0694eccd",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/10f483f1b84668da4b8cdae68d95b36c0694eccd",
-      "message": "Describe the pending pool in the ingress design and the docs around it\n\n`docs/exec-plans/public-submit-ingress-design.md` described the admission\ntables. It now states the pipeline from `/submit` to the landed block, the\npending pool's structure and the reason for each choice, the commit\nmaterial that travels from the submit check to the commit, where the\nstateless checks still run in full, the measurements that size the\ndesign, and the P1 to P3 gates restated for the pool.\n\n`PUBLIC_HTTP.md` and `L2_TX_EVALUATION_CURRENT.md` said Phase A runs again\nin validation; it runs once, at the submit check. `.env.example` loses\n`VALIDATION_LEASE_MS`, which nothing reads. Five places that still said\n\"admission backlog\" for the pool's bounds say \"pending pool\".",
+      "sha": "c84c568713a27f10421eb6361964e738de40c4ca",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c84c568713a27f10421eb6361964e738de40c4ca",
+      "message": "Merge canonical: DA-agnostic sequencer and mg-node P2P\n\nConflicts in mg-node: both sides made the DA deployment fingerprint the hub\noracle policy id. Kept the single derivation in cli.ts; the config carries no\nseparate fingerprint field, because the DA manifest has no such key to read.\n\nTwo faults in the incoming commit are fixed here, since the hooks refuse the\nmerge otherwise:\n\n- da-agnostic-node-p2p.test.ts omitted the required `signal` of\n  fetchDaLedgerSnapshot (typecheck error).\n- libp2p-producer.create-da-libp2p-producer-transport.ts was 519 lines against\n  the 500-line cap. The payload announcement publisher and its hash check move\n  to publish-da-payload-insert.ts, their only caller, and stop being exported.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-11-30T13:07:42Z"
+      "authorDate": "2026-12-05T03:20:37Z"
     }
   ],
   "contributors": [
@@ -428,7 +428,7 @@
     },
     {
       "week": 1772323200,
-      "total": 25
+      "total": 26
     },
     {
       "week": 1772928000,
@@ -444,27 +444,27 @@
     },
     {
       "week": 1774742400,
-      "total": 29
+      "total": 30
     },
     {
       "week": 1775347200,
-      "total": 40
+      "total": 42
     },
     {
       "week": 1775952000,
-      "total": 32
+      "total": 28
     },
     {
       "week": 1776556800,
-      "total": 17
+      "total": 28
     },
     {
       "week": 1777161600,
-      "total": 26
+      "total": 10
     },
     {
       "week": 1777766400,
-      "total": 33
+      "total": 19
     },
     {
       "week": 1778371200,
@@ -484,11 +484,11 @@
     },
     {
       "week": 1780790400,
-      "total": 18
+      "total": 32
     },
     {
       "week": 1781395200,
-      "total": 21
+      "total": 20
     },
     {
       "week": 1782000000,
@@ -512,7 +512,7 @@
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 201
     },
     {
       "week": 1785628800,
@@ -536,15 +536,15 @@
     },
     {
       "week": 1788652800,
-      "total": 1
+      "total": 46
     },
     {
       "week": 1789257600,
-      "total": 0
+      "total": 32
     },
     {
       "week": 1789862400,
-      "total": 151
+      "total": 174
     },
     {
       "week": 1790467200,
@@ -552,11 +552,11 @@
     },
     {
       "week": 1791072000,
-      "total": 446
+      "total": 482
     },
     {
       "week": 1791676800,
-      "total": 269
+      "total": 169
     },
     {
       "week": 1792281600,
@@ -576,19 +576,19 @@
     },
     {
       "week": 1794700800,
-      "total": 128
+      "total": 201
     },
     {
       "week": 1795305600,
-      "total": 226
+      "total": 108
     },
     {
       "week": 1795910400,
-      "total": 127
+      "total": 286
     },
     {
       "week": 1796515200,
-      "total": 0
+      "total": 6
     }
   ]
 }
