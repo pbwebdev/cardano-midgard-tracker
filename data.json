@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-07T18:53:04.267Z",
+  "fetchedAt": "2026-12-08T17:56:23.206Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -16,6 +16,20 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "3fef1457df13277ca0f49204bf0d30f4da376441",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3fef1457df13277ca0f49204bf0d30f4da376441",
+      "message": "feat(settlement): direct atomic reserve settlement, batched retirement, and Plutus V3 ExUnits optimization\n\nReplaces the legacy two-step Payout validator and stateful SQL settlement\npipeline with direct, atomic reserve settlement, batched history retirement,\nstateless mempool-overlay scheduling, permissionless user claims, and\nPlutus V3 raw-Data ExUnits optimizations across the settlement hot path.\n\nOn-chain (Aiken):\n- Remove the Payout validator and migrate HubOracle, Reserve, and user-event\n  history retirement to direct atomic payouts (`DirectPayout`, `RefundInvalid`,\n  `AbsorbDeposits`) under a withdraw-zero Reserve observer (`reserve.ak`,\n  `history-retirement.ak`, `retirement.ak`, `mutation.ak`).\n- Add raw-Data Plutus V3 fast paths (`mpf-fast.ak`, `value-data.ak`,\n  `remove_batch_data`, cached settlement-root index, direct output-claim\n  scanning, ADA-only deposit/reserve fast paths), cutting per-tx memory\n  ExUnits by ~55-58% while shrinking compiled validator sizes:\n  - reserve.spend: 202 B (-12 B)\n  - reserve.withdraw: 3,218 B (-805 B)\n  - user_events/history.*: 12,903 B (-7 B)\n  - user_events/history_retirement.*: 10,036 B (-3,038 B)\n- Retain exact protocol invariants, non-bypassable negative unit tests, and\n  updated Aiken/Haskell/deployment fixtures (`12,188/12,188` Aiken tests).\n\nOff-chain (SDK, sequencer, node, follower, user CLI, spec):\n- Add batched direct withdrawal settlement, deposit absorption, and reactive\n  reserve consolidation builders in `midgard-sdk` (`src/reserve-payout/*`)\n  with contiguous-segment grouping and bounded reserve-input selection.\n- Replace `mg-sequencer` SQL settlement tables/jobs with a stateless\n  mempool-overlay settlement worker (`settlement.{planner,read,scheduler,types,\n  worker-program}.ts`) isolated on its own fee wallet, with defaults tuned to\n  20 withdrawals / 30 deposits per batch and dynamic halving at 15.5 KB / 11M mem.\n- Add L1 event-status and PHAS inclusion-proof endpoints in `mg-node` and\n  `lucid-midgard`, mempool overlay reads in `midgard-l1-follower`, and\n  permissionless `claim-payout` in `midgard-user-cli`.\n- Update technical-spec LaTeX chapters, devnet/consensus skills, and tests to\n  match direct reserve settlement and withdraw-zero mechanics.\n\nMeasured mainnet-limit throughput (16,384 B / 14M mem):\n- Deposits: up to 32 contiguous (9.14M mem) / 16 scattered (7.54M mem) per tx\n- Withdrawals: up to 27 contiguous (10.16M mem) / 13 scattered (7.95M mem) per tx",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-08T04:31:33Z"
+    },
+    {
+      "sha": "9242116965528e8be7b6b43145c2ade9b10e9220",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9242116965528e8be7b6b43145c2ade9b10e9220",
+      "message": "docs(spec): align state-queue, DA payload and validation-dispute prose with the validators\n\nSpec and docs only; no on-chain or off-chain code changes.\n\n- State queue: rewrite the minting-policy and yield-script sections to what\n  the validators enforce (commit, merge, fraudulent and unavailable removal,\n  rewarding-script parameters, correction-lock gating). Append takes neither\n  the confirmed-state root nor the queue head as a reference input; record\n  the append-fence removal as a decision and link it from invariant SQ12.\n- Time model: commits are bound to the scheduler state and the appointed\n  operator's signature, not to a validity-range comparison with the shift.\n- Validation traces: the header pins an empty validation-traces root and a\n  zero count. Payload descriptors are derived placeholders; the dispute\n  derives its initial state on L1 from the transition step, event-to-step\n  member and transaction source.\n- Interactive dispute: describe the case, per-operator defense and thread\n  model, timeout winners, the one-step check of the challenger's successor,\n  and case closure and conviction.\n- DA payload and committee rule: drop the UTxO set and CEK material from the\n  retained record, take utxos_root from the header, and state the size,\n  count and descriptor checks the committee applies.\n- missingScriptSource: rewrite the fraud-proof construction to the direct\n  script-derivation route (source map, observed and claimed routes,\n  conviction cases); purpose kind 2 is a required observer.\n- Sequencer README, consensus profile, public-testnet parameters and the\n  public-submit ingress plan updated to match.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-07T20:58:42Z"
+    },
     {
       "sha": "e351aaa019130c7f844a0170de58b33ab29c9213",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e351aaa019130c7f844a0170de58b33ab29c9213",
@@ -106,20 +120,6 @@
       "message": "Merge canonical: state-correction e2e runner\n\nConflicts and adaptations:\n\n- node-tools CLI: this branch registers commands through\n  index.commands-*.ts functions, so index.registration-6/7 stay deleted. The\n  --state-correction-bundle option is ported into index.commands-e2e.ts and the\n  new e2e-state-correction-run command lives in\n  index.commands-state-correction.ts.\n- mg-challenger barrels: re-export only the names the new runner imports.\n- The runner's recovery drills no longer pass journal authentication keys,\n  which this branch removed from the watcher journal and queue.\n- Imports of the removed e2e-state-correction-reconciliation barrel point at\n  the modules that define the names.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-05T05:25:24Z"
-    },
-    {
-      "sha": "17ba1207f59a7f0677c3e2b1b61f1d442f0b66eb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/17ba1207f59a7f0677c3e2b1b61f1d442f0b66eb",
-      "message": "feat(node-tools): add e2e-state-correction-run runner, bundle handoff, and protocol authority fixes",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T03:24:53Z"
-    },
-    {
-      "sha": "c84c568713a27f10421eb6361964e738de40c4ca",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c84c568713a27f10421eb6361964e738de40c4ca",
-      "message": "Merge canonical: DA-agnostic sequencer and mg-node P2P\n\nConflicts in mg-node: both sides made the DA deployment fingerprint the hub\noracle policy id. Kept the single derivation in cli.ts; the config carries no\nseparate fingerprint field, because the DA manifest has no such key to read.\n\nTwo faults in the incoming commit are fixed here, since the hooks refuse the\nmerge otherwise:\n\n- da-agnostic-node-p2p.test.ts omitted the required `signal` of\n  fetchDaLedgerSnapshot (typecheck error).\n- libp2p-producer.create-da-libp2p-producer-transport.ts was 519 lines against\n  the 500-line cap. The payload announcement publisher and its hash check move\n  to publish-da-payload-insert.ts, their only caller, and stop being exported.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T03:20:37Z"
     }
   ],
   "contributors": [
@@ -424,7 +424,7 @@
     },
     {
       "week": 1771718400,
-      "total": 47
+      "total": 45
     },
     {
       "week": 1772323200,
@@ -472,15 +472,15 @@
     },
     {
       "week": 1778976000,
-      "total": 12
+      "total": 11
     },
     {
       "week": 1779580800,
-      "total": 1
+      "total": 0
     },
     {
       "week": 1780185600,
-      "total": 26
+      "total": 25
     },
     {
       "week": 1780790400,
@@ -512,7 +512,7 @@
     },
     {
       "week": 1785024000,
-      "total": 201
+      "total": 202
     },
     {
       "week": 1785628800,
@@ -556,7 +556,7 @@
     },
     {
       "week": 1791676800,
-      "total": 169
+      "total": 267
     },
     {
       "week": 1792281600,
@@ -580,15 +580,15 @@
     },
     {
       "week": 1795305600,
-      "total": 108
+      "total": 113
     },
     {
       "week": 1795910400,
-      "total": 286
+      "total": 284
     },
     {
       "week": 1796515200,
-      "total": 6
+      "total": 8
     }
   ]
 }
