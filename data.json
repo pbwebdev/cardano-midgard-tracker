@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-08T17:56:23.206Z",
+  "fetchedAt": "2026-12-09T20:19:32.042Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -16,6 +16,48 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "534ca541b07654a7a89ceb2be07d276e2c7043c5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/534ca541b07654a7a89ceb2be07d276e2c7043c5",
+      "message": "Implement operator L2 fee collection (fee_accounts, HeaderV1.total_fees, StepFeeFault, ClaimL2Fees)",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-09T20:07:22Z"
+    },
+    {
+      "sha": "c02c0e987f2d92ceecd08c692951fa5b30aac26d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c02c0e987f2d92ceecd08c692951fa5b30aac26d",
+      "message": "Remove UpdateBondHoldNewState/Defense and compute bond hold at retirement\n\nAuthenticate ActiveOperators nodes as read-only reference inputs on block\ncommits (StateQueue.CommitBlockHeader) and validation-trace dispute\ndefenses (case-v1.Defend), eliminating UTxO contention and redundant spend\nredeemers on ActiveOperators.\n\n- On-chain Aiken:\n  - Remove bond_unlock_time from active_operators.NodeData and remove\n    UpdateBondHoldNewState/UpdateBondHoldNewDefense from\n    active_operators.SpendRedeemer (re-indexing StrikeForInactivity to 1).\n  - Enforce a bounded short validity range on active_operators.mint\n    RetireOperator (voluntary and permissionless forced-inactivity) and\n    require bond_unlock_time == retire_valid_to + block_maturity_duration_v1\n    + max_validity_range_length.\n  - Simplify retired_operators.NodeData.bond_unlock_time and\n    RetireOperator.bond_unlock_time from Option<PosixTime> to PosixTime.\n  - Authenticate ActiveOperators via reference_inputs in state_queue /\n    state_queue_yields.commit and validation-trace case-v1 Defend; delete\n    now-dead validation_case_v1 bond-hold helpers.\n- Off-chain / SDK / Sequencer / Fault-Proofs / Haskell / Docs:\n  - Update builders, ABI schemas/vectors, Haskell types, technical-spec,\n    docs-site, and consensus-review skill references.\n  - Parallelize active-operator reference input lookup in sequencer\n    scheduler-refresh witness assembly to save a serial RPC round-trip per\n    block commit.\n  - Update and expand Aiken and Plutus V3 emulator suites across\n    midgard-sdk, midgard-fault-proofs, mg-sequencer, and mg-challenger.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-09T05:11:46Z"
+    },
+    {
+      "sha": "58305948087b6468fbb942e73f3fbc589474a9fa",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/58305948087b6468fbb942e73f3fbc589474a9fa",
+      "message": "fix(state-queue,da): polish producer-priority merge co-signing, direct DA opens, and free-lovelace tests/docs",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-09T02:22:32Z"
+    },
+    {
+      "sha": "4020eec20fc970687b59710cdf6d96140770bf6d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4020eec20fc970687b59710cdf6d96140770bf6d",
+      "message": "refactor(state-queue,da): drop node lovelace floor and replace merge reimbursement with producer-priority window",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-09T00:53:54Z"
+    },
+    {
+      "sha": "dc51c815b7184b0cb0379977e4545dedc8ed23a1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/dc51c815b7184b0cb0379977e4545dedc8ed23a1",
+      "message": "feat(consensus,settlement): canonical ConfirmedState bagged MMR, settlement UTxO removal, and zero-MPF deposit absorption\n\nReplaces per-block Settlement UTxOs with a fixed-size 32-byte bagged Merkle Mountain Range (MMR)\ndirectly inside ConfirmedState and simplifies deposit absorption to a zero-MPF inclusion-time gate:\n\n- On-chain Aiken:\n  - Add midgard/common/mmr (domain-separated 0x00 leaf / 0x01 node / 0x02 LSB-first peak bag)\n    and embed event_blocks_count + mmr_root inside ConfirmedState (appended only when a merged\n    block carries withdrawals or forced tx-orders).\n  - Delete settlement.ak, lib/midgard/settlement.ak, settlement-handlers.test.ak, and remove\n    settlement / settlement_addr from hub_oracle.Datum (updating validation-case-config-v1.ak\n    hub_fraud_proof field index 17 -> 16), active_operators, and state-queue.\n  - Add permissionless merge producer reimbursement on MergeToConfirmedStateV1 (returning the\n    5 ADA StateQueueNode deposit immediately, minus <= 1 ADA merge bounty cap when third-party).\n  - Rework AbsorbDeposits (retirement.ak) to gate purely on deposit.inclusion_time <=\n    ConfirmedState.end_time with zero MPF/MMR proofs and -1 structural-refund sentinel.\n  - Rework SettleWithdrawals and single-spend tx-order-v1.spend to verify EventBlockProofs\n    against ConfirmedState.mmr_root once per referenced block.\n- Off-chain TypeScript, Haskell & docs:\n  - Add cross-language parity MMR helpers in midgard-core & midgard-sdk with schema parity tests.\n  - Remove all Settlement UTxO tracking, builders, manifest roles, CLI flags, and follower tables\n    across all 17 demo workspace packages, Haskell offchain/, technical-spec/, and agent docs.\n  - Raise SETTLEMENT_MAX_DEPOSITS_PER_BATCH from 32 to 64 (preserving binary-search fitting).",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-08T21:00:18Z"
+    },
+    {
+      "sha": "948a3089718b49fab3d1c537a23a707b55d19675",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/948a3089718b49fab3d1c537a23a707b55d19675",
+      "message": "perf(settlement): remove artificial tx budget caps and binary-search batch sizing\n\nRemoves the legacy soft caps (`SETTLEMENT_TX_SIZE_LIMIT_BYTES = 15_500` and\n`SETTLEMENT_TX_MEM_LIMIT = 11_000_000n`) so settlement batch building relies\ndirectly on Cardano's live protocol limits enforced by Lucid (`maxTxSize`,\n`maxTxExMem`, `maxTxExSteps`).\n\n- Replace `buildWithDynamicHalving` with `buildLargestFittingBatch`: tries\n  the full batch first (1-build fast path), then binary-searches\n  `[minSize, n - 1]` on overflow to land on the exact largest fitting prefix\n  (e.g. 13 instead of 10 on 100%-scattered withdrawals, 25 instead of 15 on\n  1k-leaf 2-token contiguous deposits).\n- Raise planner batch ceilings to the measured 16 KB contiguous limits\n  (`SETTLEMENT_MAX_WITHDRAWALS_PER_BATCH = 27`,\n  `SETTLEMENT_MAX_DEPOSITS_PER_BATCH = 32`).\n- Reuse already-fetched `reserveUtxos` and pre-mapped withdrawal batch items\n  on shrunk binary-search probes instead of re-querying `reserve_addr` per\n  probe, honoring `env.coinsPerUtxoByte` consistently.\n- Move now test-only `measureTxBudget` out of production `settlement.read.ts`\n  into `tests/helpers/tx-inspection.ts`, and update tests and docs.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-08T19:08:26Z"
+    },
     {
       "sha": "3fef1457df13277ca0f49204bf0d30f4da376441",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3fef1457df13277ca0f49204bf0d30f4da376441",
@@ -78,48 +120,6 @@
       "message": "refactor: audit cleanup for celestia-v1 authority, libp2p host, and watcher journeys",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-05T19:34:58Z"
-    },
-    {
-      "sha": "793b245410e8795080bfe82e3a1f83b90f3946b7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/793b245410e8795080bfe82e3a1f83b90f3946b7",
-      "message": "Merge canonical: state-correction removal and Celestia authority signer\n\nBrings in 3746a18ce (state-correction JSON-reconciliation commands\nremoved, journey runner renamed to run-all-journeys) and 505907896\n(celestia-v1 DA verifier requires the celestia_authority key hash in\nrequired_signers).\n\nConflict resolution:\n- The state-correction commands, tests and finalize-summary flags are\n  gone here too. This branch registers commands from\n  index.commands-*.ts, so the removal is ported there:\n  index.commands-state-correction.ts is deleted and\n  index.commands-e2e.ts loses the nine --state-correction-* options.\n- mg-challenger replayed-ledger.ts stops re-exporting seven follower\n  names whose only users were the deleted state-correction runner.\n- modular-da-commit.test.ts keeps this branch's removal of the\n  environment-keyed cache test; canonical's other edits to the file\n  merged cleanly.\n- module-size-exceptions.json takes canonical's side.\n\nBeyond the conflicts: 505907896 took two test files past the 500-line\nlint cap (celestia-init-and-manifest.test.ts at 536,\nda-verifier.test.ts at 513), which the commit hook refuses. Both are\nsplit as moves with no assertion changed: the manifest config-drift\nassertions go to celestia-init-and-manifest.config-drift.ts and the\ncodec unit tests to da-verifier.codecs.test.ts.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T19:10:22Z"
-    },
-    {
-      "sha": "505907896ba2fe21d02dd57d4fc95d8ecfc35190",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/505907896ba2fe21d02dd57d4fc95d8ecfc35190",
-      "message": "feat(da-verifier): require celestia_authority PKH in required_signers for celestia-v1",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T18:46:14Z"
-    },
-    {
-      "sha": "8ed6a733a7acb0aa4d47a0989d38e2624ddf0d09",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8ed6a733a7acb0aa4d47a0989d38e2624ddf0d09",
-      "message": "refactor(contrib): test selection is Vitest's own, by git ref\n\n`contrib test --related PATH...` asked a hand-written import-graph probe\nwhich tests a change reaches. `contrib test --changed REF` asks Vitest\n(`vitest list --changed=REF`, from source so imports into other packages\nare visible) and runs the files it relates to what git reports changed\nsince the ref. Preflight runs it for each changed package and its\ndependents, and runs the whole suite of every blueprint-reading package on\na contract change, which no import leads to.\n\nThe probe, its graph and the opt-in test result cache built on that graph\n(`--cached`, `test-cache`) are deleted.\n\nThe selection follows imports only: a test that depends on a file by name\nis no longer selected when that file changes. CI runs whole suites.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T18:32:41Z"
-    },
-    {
-      "sha": "3746a18ce437b999bb82e3a1da399118c87ef358",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3746a18ce437b999bb82e3a1da399118c87ef358",
-      "message": "refactor(node-tools): remove state-correction JSON-reconciliation bloat, keep live 52-family journey runner",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T16:54:04Z"
-    },
-    {
-      "sha": "1f66847f8c18b604040ed9e99f3be2c57a996ae8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1f66847f8c18b604040ed9e99f3be2c57a996ae8",
-      "message": "fix(contrib): the reach probe graphs only imports that resolve to a file\n\nA Node builtin (node:events, path) or a package the probed package cannot\nresolve stayed as written in the transformed module's dependency list. The\nprobe joined it onto the package root, so the reach reported\n\"missing on disk: demo/<package>/node:events\" for every such import.\n\nA resolved import is a path from the root or under /@fs/. Anything else is\nresolved as a relative import or dropped.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T16:41:56Z"
-    },
-    {
-      "sha": "7e0c075c6aa53c9a3e649669c25810a9cdcaee97",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/7e0c075c6aa53c9a3e649669c25810a9cdcaee97",
-      "message": "Merge canonical: state-correction e2e runner\n\nConflicts and adaptations:\n\n- node-tools CLI: this branch registers commands through\n  index.commands-*.ts functions, so index.registration-6/7 stay deleted. The\n  --state-correction-bundle option is ported into index.commands-e2e.ts and the\n  new e2e-state-correction-run command lives in\n  index.commands-state-correction.ts.\n- mg-challenger barrels: re-export only the names the new runner imports.\n- The runner's recovery drills no longer pass journal authentication keys,\n  which this branch removed from the watcher journal and queue.\n- Imports of the removed e2e-state-correction-reconciliation barrel point at\n  the modules that define the names.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T05:25:24Z"
     }
   ],
   "contributors": [
@@ -424,7 +424,7 @@
     },
     {
       "week": 1771718400,
-      "total": 45
+      "total": 47
     },
     {
       "week": 1772323200,
@@ -452,39 +452,39 @@
     },
     {
       "week": 1775952000,
-      "total": 28
+      "total": 32
     },
     {
       "week": 1776556800,
-      "total": 28
+      "total": 29
     },
     {
       "week": 1777161600,
-      "total": 10
+      "total": 26
     },
     {
       "week": 1777766400,
-      "total": 19
+      "total": 33
     },
     {
       "week": 1778371200,
-      "total": 40
+      "total": 41
     },
     {
       "week": 1778976000,
-      "total": 11
+      "total": 12
     },
     {
       "week": 1779580800,
-      "total": 0
+      "total": 1
     },
     {
       "week": 1780185600,
-      "total": 25
+      "total": 26
     },
     {
       "week": 1780790400,
-      "total": 32
+      "total": 18
     },
     {
       "week": 1781395200,
@@ -508,11 +508,11 @@
     },
     {
       "week": 1784419200,
-      "total": 47
+      "total": 44
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 195
     },
     {
       "week": 1785628800,
@@ -556,7 +556,7 @@
     },
     {
       "week": 1791676800,
-      "total": 267
+      "total": 169
     },
     {
       "week": 1792281600,
@@ -576,19 +576,19 @@
     },
     {
       "week": 1794700800,
-      "total": 201
+      "total": 228
     },
     {
       "week": 1795305600,
-      "total": 113
+      "total": 181
     },
     {
       "week": 1795910400,
-      "total": 284
+      "total": 273
     },
     {
       "week": 1796515200,
-      "total": 8
+      "total": 14
     }
   ]
 }
