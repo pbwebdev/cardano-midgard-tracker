@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-09T20:19:32.042Z",
+  "fetchedAt": "2026-12-10T22:13:59.311Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
     "forks_count": 11,
-    "open_issues_count": 223
+    "open_issues_count": 224
   },
   "languages": {
     "Aiken": 359544,
@@ -16,6 +16,48 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "ac852bd2417c1d601d1c5682c27c89518af2cb0d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ac852bd2417c1d601d1c5682c27c89518af2cb0d",
+      "message": "Harden PendingPool ordering, SpendableView recompute admission, and stop drain\n\n- Preserve strict admission order across PendingPool.take() / giveBack(): gate\n  queue[] behind returned[] and unwinding newer in-flight batches, and add\n  giveBackImmediate() (zero delay, no backoff escalation) for expected epoch\n  retirements, follower write holds, and interruptions.\n- Fix tryCleanOwnBlockFastPath so mid-batch same-timestamp splits (ordered by\n  accept_seq) and already-disposed dead journals stay on the fast path instead\n  of retiring the validation cache on every landed block, while unifying target\n  tx ID transmission and included-row scans into a single CTE pass.\n- Harden SpendableView / /submit during recompute and reload windows: answer\n  retryable 503 E_LEDGER_VIEW_RELOADING (Retry-After: 1) for full reloads,\n  stale keys, and absent keys during canonicalSuspended (keeping known-present\n  UTxOs at 202 and definite 409 precedence), with coalesced refreshStale\n  recovery to prevent idle 503 livelocks.\n- Align DEFAULT_PENDING_POOL_MAX_TXS (50,000) with PENDING_POOL_STOP_DRAIN_MS\n  (10s), parallelize drainPendingPoolOnStop across structured workers, cap\n  shutdown lostTxIds log samples, surface pending_pool_stopping on /readyz and\n  pendingPool.{queued,draining} on /pipeline-status, and document the D9 202\n  durability boundary.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-10T20:55:06Z"
+    },
+    {
+      "sha": "d0003772891ea8637ed9de2dbacf236a3cb81741",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d0003772891ea8637ed9de2dbacf236a3cb81741",
+      "message": "Fix remaining watcher-journeys regressions in midgard-node-tools CI\n\n- history-cases.ts: chain pre_fees_collected/post_fees_collected across retained transaction steps and populate header.totalFees so history-cases and withdrawn-input fixtures do not trigger spurious StepFeeFault/TraceBoundaryFault\n- retired-family-proof & history-event-cases.test.ts: account for +35B proven_fraud datum min-UTxO growth on marked state-queue nodes and verify exact lovelace conservation against markedQueueAssets during tail removal\n- stack-user-event-floor.test.ts: align preprod-rehearsal expectations with its 30m negligence timeout (floor=0, whole shift safe; covers 2,430,000 / 2,671,000 / 3,000,000 ms)\n- staging-recovery.test.ts: update actor.commit mock callbacks to the 3-arg (block, anchor, onSigned) signature after active-operator ref-input refactor",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-10T04:24:41Z"
+    },
+    {
+      "sha": "8c9e3b67ee09a9b16e099293e9c8d4299db4fbe9",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8c9e3b67ee09a9b16e099293e9c8d4299db4fbe9",
+      "message": "Fix Midgard Node CI regressions in block replay, halt sources, and ABI test fixtures\n\n- block-replay.ts: remove catch-all around decodeMidgardForcedTxCanonicalEnvelopeForFaultEvidence so non-envelope forced preimages fail immediately as a block fault ('invalid') rather than falling through as 'incomplete'\n- liveness-halt.ts: include HaltSource.operatorMembership in L2_FEE_CLAIM_HALT_SOURCES so all listen-mode duties halt cleanly on operator removal before the 1s shutdown\n- midgard-fault-proofs: tighten transitionTraceDaEntry value typing via Data.Static<VSchema>, populate pre_fees_collected/post_fees_collected in the 4 forced-transition fixtures, add missing feeAccounts to reclaim builder fixture, apply deriveBridgedL1PolicyId in transition-history deposit outputs, and update Defend decoy output indices to [2, 3] after active-operator ref-input refactor\n- mg-sequencer & midgard-node-tools: update mpf-adversarial.ndjson recorded transitionTraceRoot for 8-field TransitionStep, update continuation min-ADA assertion for +31B next pointer datum growth, cover both reserve_observer and availability_reward_accounts startup checks, and match live direct-settlement /readyz payload in devnet-stack-acceptance",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-10T03:40:19Z"
+    },
+    {
+      "sha": "52304a5de06c87013e0c6618a28f1a6171bd6a58",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/52304a5de06c87013e0c6618a28f1a6171bd6a58",
+      "message": "Fix devnet-stack bridged L2 asset mapping, pruned deposit status, and lockfile sync",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-10T02:28:04Z"
+    },
+    {
+      "sha": "f4bffb7b1d533d9749f452c946f43e3f39f694b1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f4bffb7b1d533d9749f452c946f43e3f39f694b1",
+      "message": "Add full production emulator and devnet-stack operator L2 fee collection tests",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-09T23:37:21Z"
+    },
+    {
+      "sha": "d10918155d0522e8ad7036d71bfabccb6c383be2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d10918155d0522e8ad7036d71bfabccb6c383be2",
+      "message": "Polish operator L2 fee collection: shrink forced-v1 by 3.8 KB, fix reserve selection & teardown safety, and deepen on-chain/off-chain tests\n\n- On-chain Aiken:\n  - Switch StepFeeFaultWitness (AcceptedL2TxFeeFault / AcceptedForcedTxFeeFault) to typed leaf membership proofs, removing the 1,078-line cbor_deserialise parser from forced_v1.main.spend (11,607 B -> 7,788 B, -33%) and deleting the subsumed fee-delta disjunct in InvalidWithdrawalNoOpTransition.\n  - Keep reserve.withdraw / ClaimL2Fees 100% on the raw-Data hot path, factor shared collect_reserve_io across DirectWithdrawal / ConsolidateReserve / ClaimL2Fees, drop redundant authorized_fee_lovelace > 0 and duplicate has_policy_token in value-data.ak.\n  - Close the fee_accounts enterprise script-address induction in Init (stake_credential: None), drop redundant mint_data == [] in ClaimFees, and strengthen fee-accounts / state-queue-merge / proof Aiken unit tests.\n- SDK & fault proofs:\n  - Replace selectReserveInputsForL2FeeClaim with a 2-phase ADA-only selector (pure-ADA exact/largest-first, then net withdrawable ADA surplus fallback) and fail fast in buildClaimL2FeesTxProgram when a dedicated payoutAddress output would fall below Cardano min-UTxO.\n  - Deduplicate outputMatchesElement / outputHasNoDatum, remove redundant preserveOrRaiseFeeAccountLovelace, store decoded fee during DA reconstruction (eliminating re-decode/re-hash in detectStepFeeFaults), and eliminate double decoding/11x hashing for forced txs in block-replay.ts.\n  - Add real Plutus V3 E2E test for AcceptedForcedTxFeeFault and unit tests covering all mixed-pool reserve selection & sub-min-UTxO payoutAddress refusal cases.\n- Sequencer, teardown & docs:\n  - Fix MPF_RECORD_CORPUS / mpf-replay fee preservation (and snapshot oracle fee accumulation).\n  - Avoid wallet-view I/O on idle l2-fee-claim ticks and log insufficient-reserve-liquidity warnings outside L1_CONTROL_PLANE.\n  - Gate teardown Phase 5 reference-script sweep on Phase 3b / remaining open operator fee accounts, attempt live fee claim unconditionally during execute, and parallelize merge correction-lock + fee-account reads.\n  - Document fee_accounts and transition-trace fee invariants in technical-spec, .env.example, README, and docs-site.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-09T22:39:38Z"
+    },
     {
       "sha": "534ca541b07654a7a89ceb2be07d276e2c7043c5",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/534ca541b07654a7a89ceb2be07d276e2c7043c5",
@@ -78,48 +120,6 @@
       "message": "feat(bridge): isolate bridged L1 assets in domain-separated L2 policy namespace\n\nDerive every bridged L1 native-asset policy ID on L2 via\nblake2b_224(0xff || \"MidgardBridgedL1PolicyV1\" || l1_policy_id) so bridged\nL1 assets cannot collide with any Plutus V1/V2/V3/native L2 minting policy,\npreserving full L2 minting support while rejecting non-bridged L2 assets\nfrom L1 withdrawal settlement.\n\n- On-chain (Aiken): add bridged_asset_v1 with O(P log P) duplicate-rejecting\n  merge sort, project deposit assets into derived L2 policy IDs in\n  transition-trace proof/deposit-value, and fuse single-pass L2->L1 matching\n  and sorting in withdrawal-mistag step-03 and step-04 within the 13.2M mem\n  budget at 100 distinct policies.\n- Off-chain consensus & proofs: add deriveBridgedL1PolicyId in midgard-core,\n  update deposit projection (midgard-validation), withdrawal value matching\n  (midgard-sdk), transition-trace yield data, agreement vectors, and\n  downstream sequencer/challenger/fault-proof tests.\n- Node, SDK & CLI: persist L2->L1 bridged policy mappings in midgard-l1-follower\n  (node_l1_bridged_policies), serve bounded GET /bridged-policies on mg-node,\n  add client-verified chunked lookup and pure-ADA balancing in lucid-midgard,\n  and translate bridged assets automatically in midgard-user-cli withdrawals.\n- Docs: update protocol-decisions, node-sequencer-challenger-architecture,\n  and midgard-user-cli README.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-07T17:01:28Z"
-    },
-    {
-      "sha": "9b83d851925f494c46df06c3633e479d457e3c25",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9b83d851925f494c46df06c3633e479d457e3c25",
-      "message": "feat(state-queue): eliminate 10k-block deadlock with concurrent tail/head mutations, O(1) projection, and hybrid commit pacing\n\nResolves Launch Blocker #1 (state-queue deadlock above 10,000 blocks) with zero L2 throughput loss:\n\n- On-chain & SDK: decouple tail commits (`CommitBlockHeader`) from root/head merges (`MergeToConfirmedStateV1`) so commits no longer require the root/head UTxO; gate both on `correction_lock == Idle` while allowing commits behind `Challenged` heads; remove dead `get_confirmed_state_root` helper (`plutus.json` unchanged).\n- O(1)/O(Δ) L1 state-queue projection & snapshot consistency: persist incremental state-queue projection (`node_l1_state_queue_outputs` / `node_l1_state_queue_health`), run all pure-read multi-statement queries in `REPEATABLE READ READ ONLY` snapshots, move hot paths (`block-commitment`, `merge`, `retention-sweeper`, `operator-inspection`, `native-mpf-startup`, `landed-blocks`) off O(N) full-queue walks, and add cursor pagination.\n- Hybrid commit pacing & production strike timers: default `WAIT_BETWEEN_BLOCK_COMMITMENT` to 900_000 ms (15 min) on production profiles (1_000 ms on testing/devnet), committing early on full block (`COMMIT_MAX_L2_TX_COUNT` or DA payload byte cap) or pending L1 user event at the 10-min clamp (600_000 ms); bump production `new_shift_inactivity_grace_period_ms` (20 min) and `user_events_negligence_timeout_ms` (30 min), regenerate `onchain/aiken/env/*.ak`, `generated-deployment-profiles.ts`, `docs/public-testnet-parameters.md`, and `alert-rules.yml`.\n- Replica & verifier scaling: add O(Δ) `BlockQueueOverlay`, per-`FactStore` memoization, single-pass `canonical-json` streaming, and CML handle cleanup.\n- Verification: add real-UPLC concurrent commit+merge & `correction_lock` emulator tests, real-Postgres commit-pacing and SQL EXISTS retention pruning tests, and O(1) projection/rollback/fraud tests.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-06T23:02:23Z"
-    },
-    {
-      "sha": "1ed580c70ba3ca66c0b9b60b8a743f0482b28590",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1ed580c70ba3ca66c0b9b60b8a743f0482b28590",
-      "message": "Merge canonical: Custom-network seed wallets in lucid-midgard",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-06T20:31:49Z"
-    },
-    {
-      "sha": "926024b09cef6ed24ed8bf85faf2631dad029f41",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/926024b09cef6ed24ed8bf85faf2631dad029f41",
-      "message": "Merge canonical: Celestia authority audit cleanup and libp2p node transport\n\nCanonical trimmed the two over-cap test files itself, so its versions\nreplace this branch's split files. The payload announcement stays a\nprivate part of the payload-insert module, as on this branch, and now\ntakes the payload hash its caller already verified.\n\nAlso renames two sequencer modules whose names described content this\nbranch removed: `write-behind.service.ts` and `transition-roots.ts`.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-06T18:08:25Z"
-    },
-    {
-      "sha": "25c8e5fc6623a1dfd8aa4248bba63fded10514dd",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/25c8e5fc6623a1dfd8aa4248bba63fded10514dd",
-      "message": "refactor: final review pass over the cleanup branch\n\nRemove what the branch left unreachable or stale:\n\n- mg-sequencer: the commit planner's latency budget could never fire\n  (no caller set a limit); drop the option, the estimate fields and the\n  log field. `submit-l2-transfer` config no longer carries an optional\n  node endpoint that every caller supplies.\n- mg-challenger: drop six index re-exports nothing imports, and name the\n  supervisor's queue timestamp `queuedAtMs`.\n- midgard-node-tools: drop a second manifest verification in the DA\n  services start path; the caller has already verified it. Set the\n  Vitest transform target to es2022 so `contrib test --changed` can\n  list files that reach a top-level-await fixture from source.\n- contrib: remove the unused `postgresServerVersion`, rename the\n  `not-reached` status to `nothing-related`, and say when an empty\n  selection ran the whole suite.\n- pre-commit hook, preflight and commit-paths format the same demo\n  files `format-check` checks (mjs, cjs, package.json, tsconfig).\n- state-queue validator tests: drop mutation cases that asserted\n  checks the validator no longer makes.\n- docs: reword the emulator lane and `--changed` descriptions to match.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-06T18:02:28Z"
-    },
-    {
-      "sha": "6cdbb57223a3cb62b13c531a6dd660561dc3ffa7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6cdbb57223a3cb62b13c531a6dd660561dc3ffa7",
-      "message": "Accept Custom networks when selecting a lucid-midgard seed wallet\n\n`selectWallet.fromSeed` refused a node that reports `network: \"Custom\"`,\nalthough the provider and the builder have resolved Custom to network\nid 0 since 3d4508d0c. The package kept three separate lists of known\nnetworks and that fix reached two of them.\n\n`isKnownNetwork` is now the one list. The provider's network id, the\nbuilder's default network id and the seed wallet's network all read it,\nso a network known to one is known to all. An unknown network name is\nstill refused for a seed wallet, even with an explicit network id.\n\nRefs #1010",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-06T17:43:58Z"
-    },
-    {
-      "sha": "668f398fd6a27141bb7de453c5559446d11fd494",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/668f398fd6a27141bb7de453c5559446d11fd494",
-      "message": "refactor: audit cleanup for celestia-v1 authority, libp2p host, and watcher journeys",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-05T19:34:58Z"
     }
   ],
   "contributors": [
@@ -326,6 +326,12 @@
   ],
   "issues": [
     {
+      "number": 1011,
+      "title": "Under load, follower-gate closures fail validation batches, and the retry reorders validation so admitted chained transactions are rejected",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1011",
+      "updated_at": "2026-12-10T17:01:20Z"
+    },
+    {
       "number": 979,
       "title": "Throughput ceiling: one own block per L1 block (owner decision: pipelining or larger blocks)",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/979",
@@ -372,12 +378,6 @@
       "title": "[T5] Build mg-node public HTTP RPC, local /tx/evaluate (+additionalUtxos), and multi-operator /submit router",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1004",
       "updated_at": "2026-11-30T18:19:27Z"
-    },
-    {
-      "number": 1003,
-      "title": "[T4] Build mg-node bounded rollback-safe SQLite read projection",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1003",
-      "updated_at": "2026-11-30T18:19:25Z"
     }
   ],
   "releases": [],
@@ -420,11 +420,11 @@
     },
     {
       "week": 1771113600,
-      "total": 14
+      "total": 13
     },
     {
       "week": 1771718400,
-      "total": 47
+      "total": 45
     },
     {
       "week": 1772323200,
@@ -448,7 +448,7 @@
     },
     {
       "week": 1775347200,
-      "total": 42
+      "total": 40
     },
     {
       "week": 1775952000,
@@ -456,7 +456,7 @@
     },
     {
       "week": 1776556800,
-      "total": 29
+      "total": 17
     },
     {
       "week": 1777161600,
@@ -484,7 +484,7 @@
     },
     {
       "week": 1780790400,
-      "total": 18
+      "total": 32
     },
     {
       "week": 1781395200,
@@ -508,11 +508,11 @@
     },
     {
       "week": 1784419200,
-      "total": 44
+      "total": 47
     },
     {
       "week": 1785024000,
-      "total": 195
+      "total": 202
     },
     {
       "week": 1785628800,
@@ -544,7 +544,7 @@
     },
     {
       "week": 1789862400,
-      "total": 174
+      "total": 130
     },
     {
       "week": 1790467200,
@@ -584,11 +584,11 @@
     },
     {
       "week": 1795910400,
-      "total": 273
+      "total": 272
     },
     {
       "week": 1796515200,
-      "total": 14
+      "total": 20
     }
   ]
 }
