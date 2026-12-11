@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-10T22:13:59.311Z",
+  "fetchedAt": "2026-12-11T23:06:02.236Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -16,6 +16,34 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "6a8c4350797bdff9b6b1d4f628fd1c61642fd5b6",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6a8c4350797bdff9b6b1d4f628fd1c61642fd5b6",
+      "message": "Trust the rotated cache.iog.io signing key in the offchain flake\n\nIOG rotated the cache's signing key on 2026-12-11 and its own repositories dropped the old hydra.iohk.io key the same day. The offchain flake still trusted the old key, so a build there accepted anything signed with it. It now trusts only the new key.\n\ndemo/ is not affected: its flake names no IOG cache and has no IOG input.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-11T19:26:25Z"
+    },
+    {
+      "sha": "0b230cbf64279c53148fbe7c72b71f1c3ebc07a5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0b230cbf64279c53148fbe7c72b71f1c3ebc07a5",
+      "message": "harden P3 throughput harness for 5k TPS sustained mg-node runs\n\n- Fix canonical V1 transaction encoding and fee convergence in native-tx-workload-utils.mjs\n- Add devnet-stack preflight guard against Linux 108-byte Unix socket sun_path limit\n- Extend e2e-stress-l2-throughput with --route mg-node loopback TCP spread (127.1.x.1),\n  consistent REPEATABLE READ post-run SQL reconciliation, landed-tx mg-node verification,\n  baseline-attributed mg-challenger health probes, and 150k+ tx streaming/O(N) scaling\n- Address all verified Codex Astra review findings (integer timestamp normalization,\n  429/503 + mismatched-2xx summary preservation, calibration/stage evaluation parsing,\n  explicit mg-node endpoint & socket clearing, derived journal observer SQL, and\n  classification-independent failure exit codes)",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-11T03:12:48Z"
+    },
+    {
+      "sha": "bfe9a1491d2ffbaa9b55a87666e51bcd8735c8b5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bfe9a1491d2ffbaa9b55a87666e51bcd8735c8b5",
+      "message": "Tune SQLite/Postgres/LevelDB caches, auto-size native MPF cache from RAM, and raise ingress queue default\n\nAddresses P2 memory/cache utilization and burst-headroom bottlenecks:\n\n- Storage cache tuning (#8):\n  - Configure SQLite page cache (128 MiB writer / 64 MiB reader), 256 MiB mmap (disabled for :memory:), and temp_store = MEMORY across ledger.sqlite and projection.sqlite via shared resolveSqliteCachePragmas / buildSqliteCachePragmaSql (env-overridable via MIDGARD_SQLITE_CACHE_BYTES / MIDGARD_SQLITE_MMAP_BYTES, validated before opening handles).\n  - Add env-overridable Postgres memory/WAL defaults (512MB shared_buffers, 2GB effective_cache_size, 16MB work_mem, 256MB maintenance_work_mem, 2GB max_wal_size, synchronous_commit=on) in isolated-chain/compose.yaml, persisted in run.env and forwarded through generate.sh, common.sh, layout.ts, and chain.ts.\n  - Raise mg-sequencer LevelDB cacheSize (64 MiB) and writeBufferSize (32 MiB) directly on openNativeOwnerLedger's Level handle.\n\n- Programmatic native MPF node cache sizing (#9):\n  - Move cgroup memory limit parsing into @al-ft/midgard-mpf-native (memory-budget.ts) and programmatically size architecture-g-owner's trie node cache from finite cgroup budgets or host RAM (1-8 GiB for sequencer/mpf-replay, 64 MiB-4 GiB container / 512 MiB-4 GiB host for mg-node and mg-challenger) without adding new operator CLI/env knobs.\n  - Enforce the resolved nodeCacheBytes in mg-sequencer's assertNativeOwnerRuntimeMemoryBudget using BigInt arithmetic.\n\n- Burst headroom (#10a):\n  - Raise default SUBMIT_INGRESS_WORKER_QUEUE / SUBMIT_ACTIVE_MAX from 256 to 512 (keeping SUBMIT_INGRESS_MAX_IN_FLIGHT_BYTES as the memory guard) and update operator docs (.env.example, PUBLIC_HTTP.md, server-http-api.mdx, public-testnet-parameters.md) and test helpers.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-11T01:32:12Z"
+    },
+    {
+      "sha": "d9245aae6afd64e79ffe44f52f9e7b59934701f5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d9245aae6afd64e79ffe44f52f9e7b59934701f5",
+      "message": "Decouple mg-node replay, parallelize block replay, fix pipelined own-block fast path, and wire proxy IP forwarding\n\nAddresses P1 production throughput and tail-latency bottlenecks:\n\n- mg-node worker isolation & undici keep-alive Pool (#4):\n  - Offload block replay, DA/L1 sync, and synchronous SQLite writes onto a dedicated worker thread (sync-worker.ts / worker-runtime.ts), while the main HTTP thread serves POST /submit and concurrent SQLite WAL read-only queries (projection/reader.ts with serialized txLane for multi-statement read transactions).\n  - Replace global fetch in submit/router.ts with persistent per-operator undici.Pool connections, singleflight active-operator reads, cached ordering, and a buildConnector wrapper for reliable localAddress binding.\n\n- Sequencer pipelined own-block fast path (#5):\n  - Fix the clean own-block SQL prefix predicate in l1-follower.recompute-repair.ts to compare the full mempool ordering tuple (time_stamp_tz, accept_seq, tx_id).\n  - Allow the fast path when a single clean own child commit is already in flight on top of the newly landed own block, avoiding cache retirement and tx-queue pauses under sustained load.\n\n- Parallel replayBlockEvents & native MPF step batching (#6):\n  - Offload stateless Phase A / Ed25519 verification in replayBlockEvents across a reusable worker-thread pool (block-replay.worker-pool.ts / block-replay.l2-batch.ts), batch ledger MPF mutations through midgard-mpf-native applySteps, and yield across chunk boundaries so mg-challenger's operations HTTP server stays responsive.\n\n- Proxy IP forwarding & trusted-proxy wiring (#7):\n  - Share IP/CIDR matching in @al-ft/midgard-core/http-address, allow loopback /healthz, /readyz, and /pipeline-status probes on mg-sequencer without x-midgard-client-ip when trusted loopback proxies are configured, add right-to-left X-Forwarded-For/X-Real-IP support to mg-node, and wire --forward-client-ip, HTTP_TRUSTED_PROXY_PEERS, and 127.0.0.2 source binding cleanly in devnet-stack and operator docs.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-10T22:19:18Z"
+    },
     {
       "sha": "ac852bd2417c1d601d1c5682c27c89518af2cb0d",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ac852bd2417c1d601d1c5682c27c89518af2cb0d",
@@ -92,34 +120,6 @@
       "message": "feat(consensus,settlement): canonical ConfirmedState bagged MMR, settlement UTxO removal, and zero-MPF deposit absorption\n\nReplaces per-block Settlement UTxOs with a fixed-size 32-byte bagged Merkle Mountain Range (MMR)\ndirectly inside ConfirmedState and simplifies deposit absorption to a zero-MPF inclusion-time gate:\n\n- On-chain Aiken:\n  - Add midgard/common/mmr (domain-separated 0x00 leaf / 0x01 node / 0x02 LSB-first peak bag)\n    and embed event_blocks_count + mmr_root inside ConfirmedState (appended only when a merged\n    block carries withdrawals or forced tx-orders).\n  - Delete settlement.ak, lib/midgard/settlement.ak, settlement-handlers.test.ak, and remove\n    settlement / settlement_addr from hub_oracle.Datum (updating validation-case-config-v1.ak\n    hub_fraud_proof field index 17 -> 16), active_operators, and state-queue.\n  - Add permissionless merge producer reimbursement on MergeToConfirmedStateV1 (returning the\n    5 ADA StateQueueNode deposit immediately, minus <= 1 ADA merge bounty cap when third-party).\n  - Rework AbsorbDeposits (retirement.ak) to gate purely on deposit.inclusion_time <=\n    ConfirmedState.end_time with zero MPF/MMR proofs and -1 structural-refund sentinel.\n  - Rework SettleWithdrawals and single-spend tx-order-v1.spend to verify EventBlockProofs\n    against ConfirmedState.mmr_root once per referenced block.\n- Off-chain TypeScript, Haskell & docs:\n  - Add cross-language parity MMR helpers in midgard-core & midgard-sdk with schema parity tests.\n  - Remove all Settlement UTxO tracking, builders, manifest roles, CLI flags, and follower tables\n    across all 17 demo workspace packages, Haskell offchain/, technical-spec/, and agent docs.\n  - Raise SETTLEMENT_MAX_DEPOSITS_PER_BATCH from 32 to 64 (preserving binary-search fitting).",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-08T21:00:18Z"
-    },
-    {
-      "sha": "948a3089718b49fab3d1c537a23a707b55d19675",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/948a3089718b49fab3d1c537a23a707b55d19675",
-      "message": "perf(settlement): remove artificial tx budget caps and binary-search batch sizing\n\nRemoves the legacy soft caps (`SETTLEMENT_TX_SIZE_LIMIT_BYTES = 15_500` and\n`SETTLEMENT_TX_MEM_LIMIT = 11_000_000n`) so settlement batch building relies\ndirectly on Cardano's live protocol limits enforced by Lucid (`maxTxSize`,\n`maxTxExMem`, `maxTxExSteps`).\n\n- Replace `buildWithDynamicHalving` with `buildLargestFittingBatch`: tries\n  the full batch first (1-build fast path), then binary-searches\n  `[minSize, n - 1]` on overflow to land on the exact largest fitting prefix\n  (e.g. 13 instead of 10 on 100%-scattered withdrawals, 25 instead of 15 on\n  1k-leaf 2-token contiguous deposits).\n- Raise planner batch ceilings to the measured 16 KB contiguous limits\n  (`SETTLEMENT_MAX_WITHDRAWALS_PER_BATCH = 27`,\n  `SETTLEMENT_MAX_DEPOSITS_PER_BATCH = 32`).\n- Reuse already-fetched `reserveUtxos` and pre-mapped withdrawal batch items\n  on shrunk binary-search probes instead of re-querying `reserve_addr` per\n  probe, honoring `env.coinsPerUtxoByte` consistently.\n- Move now test-only `measureTxBudget` out of production `settlement.read.ts`\n  into `tests/helpers/tx-inspection.ts`, and update tests and docs.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-08T19:08:26Z"
-    },
-    {
-      "sha": "3fef1457df13277ca0f49204bf0d30f4da376441",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3fef1457df13277ca0f49204bf0d30f4da376441",
-      "message": "feat(settlement): direct atomic reserve settlement, batched retirement, and Plutus V3 ExUnits optimization\n\nReplaces the legacy two-step Payout validator and stateful SQL settlement\npipeline with direct, atomic reserve settlement, batched history retirement,\nstateless mempool-overlay scheduling, permissionless user claims, and\nPlutus V3 raw-Data ExUnits optimizations across the settlement hot path.\n\nOn-chain (Aiken):\n- Remove the Payout validator and migrate HubOracle, Reserve, and user-event\n  history retirement to direct atomic payouts (`DirectPayout`, `RefundInvalid`,\n  `AbsorbDeposits`) under a withdraw-zero Reserve observer (`reserve.ak`,\n  `history-retirement.ak`, `retirement.ak`, `mutation.ak`).\n- Add raw-Data Plutus V3 fast paths (`mpf-fast.ak`, `value-data.ak`,\n  `remove_batch_data`, cached settlement-root index, direct output-claim\n  scanning, ADA-only deposit/reserve fast paths), cutting per-tx memory\n  ExUnits by ~55-58% while shrinking compiled validator sizes:\n  - reserve.spend: 202 B (-12 B)\n  - reserve.withdraw: 3,218 B (-805 B)\n  - user_events/history.*: 12,903 B (-7 B)\n  - user_events/history_retirement.*: 10,036 B (-3,038 B)\n- Retain exact protocol invariants, non-bypassable negative unit tests, and\n  updated Aiken/Haskell/deployment fixtures (`12,188/12,188` Aiken tests).\n\nOff-chain (SDK, sequencer, node, follower, user CLI, spec):\n- Add batched direct withdrawal settlement, deposit absorption, and reactive\n  reserve consolidation builders in `midgard-sdk` (`src/reserve-payout/*`)\n  with contiguous-segment grouping and bounded reserve-input selection.\n- Replace `mg-sequencer` SQL settlement tables/jobs with a stateless\n  mempool-overlay settlement worker (`settlement.{planner,read,scheduler,types,\n  worker-program}.ts`) isolated on its own fee wallet, with defaults tuned to\n  20 withdrawals / 30 deposits per batch and dynamic halving at 15.5 KB / 11M mem.\n- Add L1 event-status and PHAS inclusion-proof endpoints in `mg-node` and\n  `lucid-midgard`, mempool overlay reads in `midgard-l1-follower`, and\n  permissionless `claim-payout` in `midgard-user-cli`.\n- Update technical-spec LaTeX chapters, devnet/consensus skills, and tests to\n  match direct reserve settlement and withdraw-zero mechanics.\n\nMeasured mainnet-limit throughput (16,384 B / 14M mem):\n- Deposits: up to 32 contiguous (9.14M mem) / 16 scattered (7.54M mem) per tx\n- Withdrawals: up to 27 contiguous (10.16M mem) / 13 scattered (7.95M mem) per tx",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-08T04:31:33Z"
-    },
-    {
-      "sha": "9242116965528e8be7b6b43145c2ade9b10e9220",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9242116965528e8be7b6b43145c2ade9b10e9220",
-      "message": "docs(spec): align state-queue, DA payload and validation-dispute prose with the validators\n\nSpec and docs only; no on-chain or off-chain code changes.\n\n- State queue: rewrite the minting-policy and yield-script sections to what\n  the validators enforce (commit, merge, fraudulent and unavailable removal,\n  rewarding-script parameters, correction-lock gating). Append takes neither\n  the confirmed-state root nor the queue head as a reference input; record\n  the append-fence removal as a decision and link it from invariant SQ12.\n- Time model: commits are bound to the scheduler state and the appointed\n  operator's signature, not to a validity-range comparison with the shift.\n- Validation traces: the header pins an empty validation-traces root and a\n  zero count. Payload descriptors are derived placeholders; the dispute\n  derives its initial state on L1 from the transition step, event-to-step\n  member and transaction source.\n- Interactive dispute: describe the case, per-operator defense and thread\n  model, timeout winners, the one-step check of the challenger's successor,\n  and case closure and conviction.\n- DA payload and committee rule: drop the UTxO set and CEK material from the\n  retained record, take utxos_root from the header, and state the size,\n  count and descriptor checks the committee applies.\n- missingScriptSource: rewrite the fraud-proof construction to the direct\n  script-derivation route (source map, observed and claimed routes,\n  conviction cases); purpose kind 2 is a required observer.\n- Sequencer README, consensus profile, public-testnet parameters and the\n  public-submit ingress plan updated to match.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-07T20:58:42Z"
-    },
-    {
-      "sha": "e351aaa019130c7f844a0170de58b33ab29c9213",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e351aaa019130c7f844a0170de58b33ab29c9213",
-      "message": "feat(bridge): isolate bridged L1 assets in domain-separated L2 policy namespace\n\nDerive every bridged L1 native-asset policy ID on L2 via\nblake2b_224(0xff || \"MidgardBridgedL1PolicyV1\" || l1_policy_id) so bridged\nL1 assets cannot collide with any Plutus V1/V2/V3/native L2 minting policy,\npreserving full L2 minting support while rejecting non-bridged L2 assets\nfrom L1 withdrawal settlement.\n\n- On-chain (Aiken): add bridged_asset_v1 with O(P log P) duplicate-rejecting\n  merge sort, project deposit assets into derived L2 policy IDs in\n  transition-trace proof/deposit-value, and fuse single-pass L2->L1 matching\n  and sorting in withdrawal-mistag step-03 and step-04 within the 13.2M mem\n  budget at 100 distinct policies.\n- Off-chain consensus & proofs: add deriveBridgedL1PolicyId in midgard-core,\n  update deposit projection (midgard-validation), withdrawal value matching\n  (midgard-sdk), transition-trace yield data, agreement vectors, and\n  downstream sequencer/challenger/fault-proof tests.\n- Node, SDK & CLI: persist L2->L1 bridged policy mappings in midgard-l1-follower\n  (node_l1_bridged_policies), serve bounded GET /bridged-policies on mg-node,\n  add client-verified chunked lookup and pure-ADA balancing in lucid-midgard,\n  and translate bridged assets automatically in midgard-user-cli withdrawals.\n- Docs: update protocol-decisions, node-sequencer-challenger-architecture,\n  and midgard-user-cli README.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-07T17:01:28Z"
     }
   ],
   "contributors": [
@@ -420,11 +420,11 @@
     },
     {
       "week": 1771113600,
-      "total": 13
+      "total": 14
     },
     {
       "week": 1771718400,
-      "total": 45
+      "total": 47
     },
     {
       "week": 1772323200,
@@ -448,27 +448,27 @@
     },
     {
       "week": 1775347200,
-      "total": 40
+      "total": 42
     },
     {
       "week": 1775952000,
-      "total": 32
+      "total": 28
     },
     {
       "week": 1776556800,
-      "total": 17
+      "total": 28
     },
     {
       "week": 1777161600,
-      "total": 26
+      "total": 10
     },
     {
       "week": 1777766400,
-      "total": 33
+      "total": 19
     },
     {
       "week": 1778371200,
-      "total": 41
+      "total": 40
     },
     {
       "week": 1778976000,
@@ -488,7 +488,7 @@
     },
     {
       "week": 1781395200,
-      "total": 20
+      "total": 21
     },
     {
       "week": 1782000000,
@@ -512,7 +512,7 @@
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 201
     },
     {
       "week": 1785628800,
@@ -544,7 +544,7 @@
     },
     {
       "week": 1789862400,
-      "total": 130
+      "total": 174
     },
     {
       "week": 1790467200,
@@ -580,15 +580,15 @@
     },
     {
       "week": 1795305600,
-      "total": 181
+      "total": 225
     },
     {
       "week": 1795910400,
-      "total": 272
+      "total": 268
     },
     {
       "week": 1796515200,
-      "total": 20
+      "total": 24
     }
   ]
 }
