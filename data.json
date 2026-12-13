@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-12T21:51:40.056Z",
+  "fetchedAt": "2026-12-13T21:09:00.524Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "dda208d49767a2e10a53d406c56b64541f2fb3a9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/dda208d49767a2e10a53d406c56b64541f2fb3a9",
-      "message": "Use the retained blob lookup in relay lifecycle tests",
+      "sha": "a565efb21ffdad17c54a1a08538e0c00e2a55f14",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a565efb21ffdad17c54a1a08538e0c00e2a55f14",
+      "message": "Avoid a second traversal before parallel updates on warm MPF ledgers\n\nUse the cached root and the number of cached nodes to decide whether to prefetch. The parallel workers still load every missing node from KV. Keep batched prefetch for cold and incremental updates. Compare cold and partially cached batches with the reference roots through rollback.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T05:39:29Z"
+      "authorDate": "2026-12-12T23:30:39Z"
     },
     {
-      "sha": "976dce06239fa544db1281741e3cddb4cbc51e34",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/976dce06239fa544db1281741e3cddb4cbc51e34",
-      "message": "Merge canonical validation, bulk projection and retention into ordered DA\n\nBind native replay to the transaction and witness leaf. Prepare ordered blobs before the SQLite write transaction and keep partition maintenance independent of DA pruning.",
+      "sha": "15054067c9f3f5f46d59f5bcfe319b1e6ac25010",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/15054067c9f3f5f46d59f5bcfe319b1e6ac25010",
+      "message": "Describe the native ledger store and in-memory admission accurately\n\nExplain the HTTP 202 restart window and Phase A check. Refer to the private copy in reconciliation reports as store-copy and keep the live readiness route distinct. The owner uses Fjall for its durable root.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T05:37:13Z"
+      "authorDate": "2026-12-12T19:05:23Z"
     },
     {
-      "sha": "9fe734dd2af3224300cbeaadf0df09f4d6c670b6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9fe734dd2af3224300cbeaadf0df09f4d6c670b6",
-      "message": "Fix native MPF retention and speed up block and queue processing\n\nBuild intermediate roots in parallel and stream verified snapshots in pages. Keep shared nodes live across rewinds and forks, and scope scratch roots to the commit that owns the worker port.\n\nReuse the finalized queue prefix and the oldest admission certificates. Recheck soft batches after decoding so rollback or operator rotation cannot restore stale state.\n\nExercise the multi-event workload, emulator paths and evaluator context bytes. Build the native test dependencies in clean checkouts and CI.",
+      "sha": "9cca8ccce8198264878d080304e1286256e4fd3c",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9cca8ccce8198264878d080304e1286256e4fd3c",
+      "message": "Share the accepted commit response-loss emulator fixture\n\nKeep the distinct lease, restart, continuation and merge scenarios. Exercise provider acceptance, signed journal checks and landing through one fixture so each test can focus on its own behavior.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T04:00:03Z"
+      "authorDate": "2026-12-12T18:54:57Z"
     },
     {
-      "sha": "1a3497ec1563830f70354ee30dc38e844ca32158",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1a3497ec1563830f70354ee30dc38e844ca32158",
-      "message": "Limit member blob announcements to committee connections",
+      "sha": "8dc8ef2df6d8a19d386713ae6a0dd4da072b7b82",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8dc8ef2df6d8a19d386713ae6a0dd4da072b7b82",
+      "message": "Check the soft suffix while evicting a landed prefix\n\nCompare ordered transaction ids directly and index only a reordered tail. Test surviving spends for conflicts after synchronous eviction and reconcile outputs consumed across the boundary without copying the landed output set.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T03:23:01Z"
+      "authorDate": "2026-12-12T18:54:56Z"
     },
     {
-      "sha": "78d2c1f305cbdd2b577928e2f882ee4431f55919",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/78d2c1f305cbdd2b577928e2f882ee4431f55919",
-      "message": "Publish the supplied DA entries in explicit header drills",
+      "sha": "8d828ff1c8ff8c179ee0681134234856ed936be9",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8d828ff1c8ff8c179ee0681134234856ed936be9",
+      "message": "Share pending reads between peers and repair in local offer order\n\nPeers on the same admission and head can share the in-flight page and signed frames. Send and acknowledge each lane independently. Read only the final cursor and ordered bodies, and let a missing-id answer select each offered transfer at most once.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T02:45:52Z"
+      "authorDate": "2026-12-12T18:54:55Z"
     },
     {
-      "sha": "69f98e10c7b438c25d1b0f35d7e6a9a47689f0ec",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/69f98e10c7b438c25d1b0f35d7e6a9a47689f0ec",
-      "message": "Bind offered transaction bytes at seal and keep committee recovery moving\n\nA retry can change witnesses while retaining the same transaction id. Verify offered lists against the final selection, reuse stored seals, keep incomplete manifests from monopolizing recovery, and publish synced files atomically.\n\nReduce repeated codec, trie and verification work across producers, members and readers. Exercise the sequencer ports with a disk-backed load, two returning members and concurrent reads. Remove the obsolete watcher publication steps and their timing allowances.",
+      "sha": "619f93afc2064b4f765371e3152856c22c5d54fc",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/619f93afc2064b4f765371e3152856c22c5d54fc",
+      "message": "Group spenders before linking reference inputs\n\nA single spender connects every reader of a shared output. Avoid rescanning readers for each subsequent spender and check the exact component and candidate order against the pairwise oracle.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T00:38:30Z"
+      "authorDate": "2026-12-12T18:54:54Z"
     },
     {
-      "sha": "834d2098172bf94eb4dd16aba3632521408b1c01",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/834d2098172bf94eb4dd16aba3632521408b1c01",
-      "message": "Fix tx_rejections partition deadlocks, eliminate remaining operator L1 full scans, and prune dead MMR/test helpers",
+      "sha": "0a0f8591e3eb1d5ea4ffe4d3cdec532a9610f540",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0a0f8591e3eb1d5ea4ffe4d3cdec532a9610f540",
+      "message": "Retire the unused standalone mempool and its build job\n\nSequencers use the existing admission queue and SQL journal. No workspace package calls the private WAL prototype. Drop its CI and workspace registration, unused direct dependencies, dead aliases and stale exports. Keep the streaming hash dependency and the live native owner.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T22:59:25Z"
+      "authorDate": "2026-12-12T18:54:54Z"
     },
     {
-      "sha": "e461ed39376007700dc551ffb885cf6a446a5bdb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e461ed39376007700dc551ffb885cf6a446a5bdb",
-      "message": "Harden soft-feed relay/subscriber auth, batch ingress bounds, off-thread edge precheck, and mg-node benchmarks",
+      "sha": "e5332ea14b22b46c9095e95ce57423481a11a81b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e5332ea14b22b46c9095e95ce57423481a11a81b",
+      "message": "Share script indexes and lookups only during one direct source visit",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T22:59:08Z"
+      "authorDate": "2026-12-12T18:35:33Z"
     },
     {
-      "sha": "42516e1b54f4798d7b9a0595ec645c0b2e79070a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/42516e1b54f4798d7b9a0595ec645c0b2e79070a",
-      "message": "Polish Rust MPF Epoch/UTxO GC, native V1 validation parity, causal WAL safety, and drop dead LevelDB MPF store",
+      "sha": "b05cb408f273617076a303d0a738bed7e5c0d000",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b05cb408f273617076a303d0a738bed7e5c0d000",
+      "message": "Use the output proof verdict without assembling unused scan witnesses",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T22:58:49Z"
+      "authorDate": "2026-12-12T18:35:32Z"
     },
     {
-      "sha": "c9db10853167da2b30f159d5405d12841a169cce",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c9db10853167da2b30f159d5405d12841a169cce",
-      "message": "Merge canonical replay and node throughput changes into committee DA\n\nRetain parallel replay and the independent sync worker. Read signed manifests and blobs, keep Phase A exceptions distinct from rejected transactions, and preserve the typed verifier failure across worker messages.",
+      "sha": "3379736b4be7cb81bb34ff1bd1bde4578fdedea9",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3379736b4be7cb81bb34ff1bd1bde4578fdedea9",
+      "message": "Skip late offers for announced blobs and recheck files on manifest arrival",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T22:51:28Z"
+      "authorDate": "2026-12-12T18:29:27Z"
     },
     {
-      "sha": "23dae4b5fc79da03abc7df31c2c4701d7ed7b633",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/23dae4b5fc79da03abc7df31c2c4701d7ed7b633",
-      "message": "Stream selected transactions and paired traces through the committee DA backend\n\nUse one retained manifest for signers, readers, replay and availability challenges. Refill backfill as holds finish, bind Preprod profiles to a 15-day minimum and exercise the compiled member path with a five-of-seven mixed load. Keep the existing onchain commitment and verifier.",
+      "sha": "22aac3155cd185c05ad73f141d7344a9aaefa377",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/22aac3155cd185c05ad73f141d7344a9aaefa377",
+      "message": "Unlink known DA files directly while holding the block write lock",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T22:50:56Z"
+      "authorDate": "2026-12-12T18:29:26Z"
     },
     {
-      "sha": "cef7025de05e331c626937458a840285ac058ce5",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/cef7025de05e331c626937458a840285ac058ce5",
-      "message": "Hand fault-proof tests their block's header instead of reading it from the block bytes\n\nThe test helpers that rebuilt a block took its header out of the payload body. A reader takes the header from L1, so each test now passes the header its fixture built. The ledger helpers are given the headers of the blocks they may serve, and the fixtures built on moved helpers build their block through the one builder.\n\nEvery rebuilt variant produces the same bytes as before, except one whose body counts now follow the raised counts of its header.",
+      "sha": "22e4b2f507ae63d110c82283d31abf3ae2d911ec",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/22e4b2f507ae63d110c82283d31abf3ae2d911ec",
+      "message": "Restore 15-day DA on fresh public and rehearsal deployments",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T19:58:10Z"
+      "authorDate": "2026-12-12T18:17:53Z"
     },
     {
-      "sha": "f359a0e88acc02990448f5b293db595008b10c46",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f359a0e88acc02990448f5b293db595008b10c46",
-      "message": "Move the sequencer's foreign-block test fixtures to the one builder of DA block bytes\n\nEvery fixture of a block another operator made now returns the block as stated, its header and hash, its bytes and the view decoded from those bytes; no test builds a view in memory. Roots are the ones a reader computes from that view.\n\nTwo tests of the body's own validation-trace members stay on today's codec at their own site.",
+      "sha": "4850b17108d5e7afef87ab40cf70f879268b3022",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4850b17108d5e7afef87ab40cf70f879268b3022",
+      "message": "Refresh DA and dispatch earlier faults between batches of verified watcher history",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T19:27:39Z"
+      "authorDate": "2026-12-12T16:24:12Z"
     },
     {
-      "sha": "5b9ac6efbaa0c13fe4aafc2df98451f04641972a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5b9ac6efbaa0c13fe4aafc2df98451f04641972a",
-      "message": "Fetch and hold landed blocks a committee member missed\n\nA member that did not hold a block as it landed on L1 now asks its peers for the manifest and the blobs, builds the commitment on its own chain of block steps and holds the block if the commitment is the one that landed. A block it holds under another commitment is replaced once the landed row is final.\n\nBlobs wanted only for a landed block may be asked of any connected peer and count within the same 32 places and eight per peer as every other request. A copy handed out holds its place until its owner has written or dropped it, so one writer at a time writes a blob's file.\n\nAdds the three numbers an operator watches: headers landed and not held, the last attestation seen from each signer, and blocks refused at the per-header check.",
+      "sha": "88048f7d4b272086e29e4df2c4a52627894c20d0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/88048f7d4b272086e29e4df2c4a52627894c20d0",
+      "message": "Check that rejected forced imports leave no transient outputs",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T19:27:18Z"
+      "authorDate": "2026-12-12T16:24:10Z"
     },
     {
-      "sha": "6a8c4350797bdff9b6b1d4f628fd1c61642fd5b6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6a8c4350797bdff9b6b1d4f628fd1c61642fd5b6",
-      "message": "Trust the rotated cache.iog.io signing key in the offchain flake\n\nIOG rotated the cache's signing key on 2026-12-11 and its own repositories dropped the old hydra.iohk.io key the same day. The offchain flake still trusted the old key, so a build there accepted anything signed with it. It now trusts only the new key.\n\ndemo/ is not affected: its flake names no IOG cache and has no IOG input.",
+      "sha": "bf1df11804b537751a4eb6a088fd917d0433a1de",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bf1df11804b537751a4eb6a088fd917d0433a1de",
+      "message": "Share the frontier peak schema below state queue and match the removal trace",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-11T19:26:25Z"
+      "authorDate": "2026-12-12T16:24:10Z"
     }
   ],
   "contributors": [
@@ -383,10 +383,6 @@
   "releases": [],
   "commitActivity": [
     {
-      "week": 1765670400,
-      "total": 24
-    },
-    {
       "week": 1766275200,
       "total": 12
     },
@@ -556,7 +552,7 @@
     },
     {
       "week": 1791676800,
-      "total": 272
+      "total": 270
     },
     {
       "week": 1792281600,
@@ -584,11 +580,15 @@
     },
     {
       "week": 1795910400,
-      "total": 213
+      "total": 144
     },
     {
       "week": 1796515200,
-      "total": 79
+      "total": 148
+    },
+    {
+      "week": 1797120000,
+      "total": 0
     }
   ]
 }
