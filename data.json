@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-13T21:09:00.524Z",
+  "fetchedAt": "2026-12-15T01:06:11.696Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "a565efb21ffdad17c54a1a08538e0c00e2a55f14",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a565efb21ffdad17c54a1a08538e0c00e2a55f14",
-      "message": "Avoid a second traversal before parallel updates on warm MPF ledgers\n\nUse the cached root and the number of cached nodes to decide whether to prefetch. The parallel workers still load every missing node from KV. Keep batched prefetch for cold and incremental updates. Compare cold and partially cached batches with the reference roots through rollback.",
+      "sha": "ba37956f11a06fe9d8e197db5d9163f51842ea7e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ba37956f11a06fe9d8e197db5d9163f51842ea7e",
+      "message": "Refresh the Nix pnpm store for the DA listener fix\n\nThe lockfile now resolves main-event 1.0.5. The previous fixed-output hash selected a store without its tarball and blocked the offline install.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T23:30:39Z"
+      "authorDate": "2026-12-14T23:45:37Z"
     },
     {
-      "sha": "15054067c9f3f5f46d59f5bcfe319b1e6ac25010",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/15054067c9f3f5f46d59f5bcfe319b1e6ac25010",
-      "message": "Describe the native ledger store and in-memory admission accurately\n\nExplain the HTTP 202 restart window and Phase A check. Refer to the private copy in reconciliation reports as store-copy and keep the live readiness route distinct. The owner uses Fjall for its durable root.",
+      "sha": "c3c7c8444a8d24035d6f24f65c1632505e0839f2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c3c7c8444a8d24035d6f24f65c1632505e0839f2",
+      "message": "Release both DA pubsub listeners when the client stops\n\nOn Node 22 a garbage collection could leave the message listener active after the shared signal aborted. Resolve main-event at 1.0.5 so it removes the registered wrappers. Remove the stale workaround notes and release the readiness listeners once the test peers are ready.\n\nCheck both registrations before and after shutdown directly. The old dispatch spy could only see callbacks that happened to fire.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T19:05:23Z"
+      "authorDate": "2026-12-14T23:31:59Z"
     },
     {
-      "sha": "9cca8ccce8198264878d080304e1286256e4fd3c",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9cca8ccce8198264878d080304e1286256e4fd3c",
-      "message": "Share the accepted commit response-loss emulator fixture\n\nKeep the distinct lease, restart, continuation and merge scenarios. Exercise provider acceptance, signed journal checks and landing through one fixture so each test can focus on its own behavior.",
+      "sha": "8dd08702dc6408a89ab1bb404d43bf9073957af0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8dd08702dc6408a89ab1bb404d43bf9073957af0",
+      "message": "Shorten the simulated maturity period in the DA queue expiry test\n\nThe queue and exit assertions ran after 68 empty L1 blocks, each with a database prune. That setup pushed the test past five seconds in CI. Cross a four-slot horizon with eleven blocks instead, preserving signing, finality, deletion and the original timeout.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:54:57Z"
+      "authorDate": "2026-12-14T22:42:11Z"
     },
     {
-      "sha": "8dc8ef2df6d8a19d386713ae6a0dd4da072b7b82",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8dc8ef2df6d8a19d386713ae6a0dd4da072b7b82",
-      "message": "Check the soft suffix while evicting a landed prefix\n\nCompare ordered transaction ids directly and index only a reordered tail. Test surviving spends for conflicts after synchronous eviction and reconcile outputs consumed across the boundary without copying the landed output set.",
+      "sha": "9902e68aeba4c5587a4b344969f02ac6fbe6479b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9902e68aeba4c5587a4b344969f02ac6fbe6479b",
+      "message": "Check the intersection rollback before the next live Cardano block\n\nThe node intersects at the second point in this scenario. Assert and acknowledge the rollback that uses the only stream credit, then verify the next block. Require a block after the forced transport restart so the test observes resumption.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:54:56Z"
+      "authorDate": "2026-12-14T21:45:40Z"
     },
     {
-      "sha": "8d828ff1c8ff8c179ee0681134234856ed936be9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8d828ff1c8ff8c179ee0681134234856ed936be9",
-      "message": "Share pending reads between peers and repair in local offer order\n\nPeers on the same admission and head can share the in-flight page and signed frames. Send and acknowledge each lane independently. Read only the final cursor and ordered bodies, and let a missing-id answer select each offered transfer at most once.",
+      "sha": "9c77315c6a60252bbf25f67c5df4003430edabca",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9c77315c6a60252bbf25f67c5df4003430edabca",
+      "message": "Collect devnet fees through the operators that earned them\n\nA shift can leave the first node with no fee account or split the fees between producers. Record each balance before claiming, run claims and closures serially in the corresponding node context, and verify the total reserve debit and token preservation. Scope the resume records to their fee account.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:54:55Z"
+      "authorDate": "2026-12-14T19:25:12Z"
     },
     {
-      "sha": "619f93afc2064b4f765371e3152856c22c5d54fc",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/619f93afc2064b4f765371e3152856c22c5d54fc",
-      "message": "Group spenders before linking reference inputs\n\nA single spender connects every reader of a shared output. Avoid rescanning readers for each subsequent spender and check the exact component and candidate order against the pairwise oracle.",
+      "sha": "026af8e59ad2a11b9adbdb848e99c45127fd66f1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/026af8e59ad2a11b9adbdb848e99c45127fd66f1",
+      "message": "Build the native validator for replay tests and supply the watcher DA geometry\n\nA clean runner could only take the fallback path or fail during native input extraction before the intended import rejection. Declare validation alongside MPF for both suites and cache both Rust builds. Give the journey session its manifest geometry before it starts the retained reader.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:54:54Z"
+      "authorDate": "2026-12-14T18:13:45Z"
     },
     {
-      "sha": "0a0f8591e3eb1d5ea4ffe4d3cdec532a9610f540",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0a0f8591e3eb1d5ea4ffe4d3cdec532a9610f540",
-      "message": "Retire the unused standalone mempool and its build job\n\nSequencers use the existing admission queue and SQL journal. No workspace package calls the private WAL prototype. Drop its CI and workspace registration, unused direct dependencies, dead aliases and stale exports. Keep the streaming hash dependency and the live native owner.",
+      "sha": "0ba9c99abb877a70007a7bb6a8f7a72a09111706",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0ba9c99abb877a70007a7bb6a8f7a72a09111706",
+      "message": "Include workspace manifests in the isolated campaign test",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:54:54Z"
+      "authorDate": "2026-12-14T17:54:58Z"
     },
     {
-      "sha": "e5332ea14b22b46c9095e95ce57423481a11a81b",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e5332ea14b22b46c9095e95ce57423481a11a81b",
-      "message": "Share script indexes and lookups only during one direct source visit",
+      "sha": "332ce2e30a4c20d5882fe7f030fc9bd46d498dc5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/332ce2e30a4c20d5882fe7f030fc9bd46d498dc5",
+      "message": "Build the RPC before starting a private devnet campaign\n\nThe devnet supervisor launches mg-node alongside the sequencer. The campaign supplies --no-build, so a clean checkout must already have the RPC executable when the stack checks for stale distributions. Include it in the runtime build and test the shipped campaign against that requirement.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:35:33Z"
+      "authorDate": "2026-12-14T17:40:07Z"
     },
     {
-      "sha": "b05cb408f273617076a303d0a738bed7e5c0d000",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b05cb408f273617076a303d0a738bed7e5c0d000",
-      "message": "Use the output proof verdict without assembling unused scan witnesses",
+      "sha": "9f9f237e5610933a30790cd8e4839402221abaf4",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9f9f237e5610933a30790cd8e4839402221abaf4",
+      "message": "Reuse the admitted trace and recover only the selected watcher proof\n\nKeep mixed-script decisions inside the native evaluator, including a spend before a forbidden receive. Use the ordered trace directly, share encoded ledger columns and bind signer recovery to the selected event even with later unresolved inputs.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:35:32Z"
+      "authorDate": "2026-12-14T00:12:41Z"
     },
     {
-      "sha": "3379736b4be7cb81bb34ff1bd1bde4578fdedea9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3379736b4be7cb81bb34ff1bd1bde4578fdedea9",
-      "message": "Skip late offers for announced blobs and recheck files on manifest arrival",
+      "sha": "13ea52a6e582418312381f8de3aacf90460c67bb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/13ea52a6e582418312381f8de3aacf90460c67bb",
+      "message": "Prepare ordered admission writes early and page operator inventory\n\nBuild SQL parameters while earlier validated batches persist. Keep write permits, settlement and promotion ordered. Partition peer retries in one pass and wake native forwarding only for native admissions.\n\nUse the producer's cursor to bound repair across both pending tables. Share concurrent reads and signed frames, and let arrivals during repair trigger the next delta. Verify signed coverage across pages after an outage.\n\nYield during foreign key scans and compare adjacent canonical keys without a block-sized set. Use integer ticks in the verdict test so two four-millisecond advances hit the yield boundary exactly.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:29:27Z"
+      "authorDate": "2026-12-13T23:57:01Z"
     },
     {
-      "sha": "22aac3155cd185c05ad73f141d7344a9aaefa377",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/22aac3155cd185c05ad73f141d7344a9aaefa377",
-      "message": "Unlink known DA files directly while holding the block write lock",
+      "sha": "eafd1173dcd3cf9ace7ff6dd388ae7dc5166b8e3",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/eafd1173dcd3cf9ace7ff6dd388ae7dc5166b8e3",
+      "message": "Assert forced CEK interruptions without an untyped object field",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:29:26Z"
+      "authorDate": "2026-12-13T23:14:54Z"
     },
     {
-      "sha": "22e4b2f507ae63d110c82283d31abf3ae2d911ec",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/22e4b2f507ae63d110c82283d31abf3ae2d911ec",
-      "message": "Restore 15-day DA on fresh public and rehearsal deployments",
+      "sha": "0d36e03f7aedfb3b7cd02c216a427adce7620d9e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0d36e03f7aedfb3b7cd02c216a427adce7620d9e",
+      "message": "Replay mixed watcher blocks with strict native validation\n\nResolve each UTxO snapshot at the current root and leave input existence and script execution to native replay. Verify the committed transitions before publishing. Retain independent verdicts for ordered diagnosis and open signer proofs for the selected finding.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T18:17:53Z"
+      "authorDate": "2026-12-13T22:20:43Z"
     },
     {
-      "sha": "4850b17108d5e7afef87ab40cf70f879268b3022",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4850b17108d5e7afef87ab40cf70f879268b3022",
-      "message": "Refresh DA and dispatch earlier faults between batches of verified watcher history",
+      "sha": "8e63d484a552af846f271470ef7188daf6ea7393",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8e63d484a552af846f271470ef7188daf6ea7393",
+      "message": "Let strict native replay certify ordinary watcher payments\n\nBind the native verdict to the authenticated block inputs and return its ordered ledger updates. Check those updates against DA and transition commitments before publication. Fall back to ordered classification whenever coverage is incomplete. Remove the duplicate TypeScript payment rules and speculative output proof worker.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T16:24:12Z"
+      "authorDate": "2026-12-13T20:03:02Z"
     },
     {
-      "sha": "88048f7d4b272086e29e4df2c4a52627894c20d0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/88048f7d4b272086e29e4df2c4a52627894c20d0",
-      "message": "Check that rejected forced imports leave no transient outputs",
+      "sha": "7346e51da33559ce03b0d3fd502794db1d1890e8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/7346e51da33559ce03b0d3fd502794db1d1890e8",
+      "message": "Retire the two obsolete watcher module size exceptions",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T16:24:10Z"
+      "authorDate": "2026-12-13T18:51:13Z"
     },
     {
-      "sha": "bf1df11804b537751a4eb6a088fd917d0433a1de",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bf1df11804b537751a4eb6a088fd917d0433a1de",
-      "message": "Share the frontier peak schema below state queue and match the removal trace",
+      "sha": "09eec5dc352a9f501d007b4aaab2ddf1008b5c7b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/09eec5dc352a9f501d007b4aaab2ddf1008b5c7b",
+      "message": "Walk dependent watcher headers in order and use the admitted context\n\nRemove unused parallel scheduling and the duplicate decision gate. Keep the authority and rollback checks and carry the authenticated L1 events into structural proofs.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-12T16:24:10Z"
+      "authorDate": "2026-12-13T17:23:25Z"
     }
   ],
   "contributors": [
@@ -552,7 +552,7 @@
     },
     {
       "week": 1791676800,
-      "total": 270
+      "total": 272
     },
     {
       "week": 1792281600,
@@ -580,7 +580,7 @@
     },
     {
       "week": 1795910400,
-      "total": 144
+      "total": 116
     },
     {
       "week": 1796515200,
@@ -588,7 +588,7 @@
     },
     {
       "week": 1797120000,
-      "total": 0
+      "total": 28
     }
   ]
 }
