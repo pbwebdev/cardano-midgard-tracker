@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-16T02:05:11.991Z",
+  "fetchedAt": "2026-12-16T16:54:46.463Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
@@ -16,6 +16,13 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "2ab7ad9f6849e365e426c6348f0150c3c01b8fa0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2ab7ad9f6849e365e426c6348f0150c3c01b8fa0",
+      "message": "Serve the last signed soft view and keep it across landings and restarts\n\nA node with the soft feed enabled no longer answers 503 or leaves rotation when the operator is silent, restarting or unreachable. Reads return the last view signed over the landed tip, or landed state without one, and report its state in X-Midgard-Soft-Head and on /readyz as softHead.\n\nA gossiped head or batch is dropped when signed more than 60 s before or 5 s after the local clock, the bounds the OP Stack applies to gossiped unsafe blocks. Replayed batches are exempt, and a node that has heard no live head for 15 s asks its peers.\n\nThe sequencer holds transactions admitted while it switches parent instead of restarting its stream. A caught-up node stays current across a clean landing, including a whole-view or empty one, and asks a peer for batches on the new parent. Across a stream restart the node serves the view it had until the replacement is complete. A batch that cannot be applied is named on /readyz and retried only on the idle check and after a landing. soft_feed_stream_restarts_total counts restarts.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-16T03:21:12Z"
+    },
     {
       "sha": "5caeb29cee8fe5293562d380e308a9dc3494468c",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5caeb29cee8fe5293562d380e308a9dc3494468c",
@@ -113,13 +120,6 @@
       "message": "Prepare ordered admission writes early and page operator inventory\n\nBuild SQL parameters while earlier validated batches persist. Keep write permits, settlement and promotion ordered. Partition peer retries in one pass and wake native forwarding only for native admissions.\n\nUse the producer's cursor to bound repair across both pending tables. Share concurrent reads and signed frames, and let arrivals during repair trigger the next delta. Verify signed coverage across pages after an outage.\n\nYield during foreign key scans and compare adjacent canonical keys without a block-sized set. Use integer ticks in the verdict test so two four-millisecond advances hit the yield boundary exactly.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-13T23:57:01Z"
-    },
-    {
-      "sha": "eafd1173dcd3cf9ace7ff6dd388ae7dc5166b8e3",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/eafd1173dcd3cf9ace7ff6dd388ae7dc5166b8e3",
-      "message": "Assert forced CEK interruptions without an untyped object field",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-13T23:14:54Z"
     }
   ],
   "contributors": [
@@ -468,15 +468,15 @@
     },
     {
       "week": 1778976000,
-      "total": 12
+      "total": 11
     },
     {
       "week": 1779580800,
-      "total": 1
+      "total": 0
     },
     {
       "week": 1780185600,
-      "total": 26
+      "total": 25
     },
     {
       "week": 1780790400,
@@ -508,7 +508,7 @@
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 156
     },
     {
       "week": 1785628800,
@@ -580,7 +580,7 @@
     },
     {
       "week": 1795910400,
-      "total": 115
+      "total": 110
     },
     {
       "week": 1796515200,
@@ -588,7 +588,7 @@
     },
     {
       "week": 1797120000,
-      "total": 32
+      "total": 33
     }
   ]
 }
