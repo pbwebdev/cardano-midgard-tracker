@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-15T01:06:11.696Z",
+  "fetchedAt": "2026-12-16T02:05:11.991Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 26,
     "forks_count": 11,
-    "open_issues_count": 224
+    "open_issues_count": 223
   },
   "languages": {
     "Aiken": 359544,
@@ -16,6 +16,34 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "5caeb29cee8fe5293562d380e308a9dc3494468c",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5caeb29cee8fe5293562d380e308a9dc3494468c",
+      "message": "Fill multi-header commits and keep the soft head current across landings\n\nPace commits by the fitted L1 prefix while keeping time and event triggers. Read one ordered pending queue for commits, peer repair and replay. Leave admissions in place through refused submissions.\n\nTrack signed soft heads over a disk-backed overlay, recover gaps from the active stream and keep wallet reads pinned to the matching landed tip. Persist relay identity and let the supervisor restart a failed node.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-16T00:51:54Z"
+    },
+    {
+      "sha": "011491232207634a173ee7183c6ad22b1dc8fbb7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/011491232207634a173ee7183c6ad22b1dc8fbb7",
+      "message": "Batch state queue commitments and merge mature prefixes on Cardano\n\nKeep each header independently disputable while sharing transaction overhead across up to twenty appends. Fit commits and merges to the available ledger budget and preserve the unsubmitted suffix.\n\nAggregate producer fees and event leaves in queue order, and carry the same boundaries through replay, native promotion, rollback and fault proofs.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-15T16:48:55Z"
+    },
+    {
+      "sha": "ce96586716ee2b3e10f0f79225a1b4dfc73b99f1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ce96586716ee2b3e10f0f79225a1b4dfc73b99f1",
+      "message": "Merge pull request #471 from Anastasia-Labs/colll78/canonical-v1-watcher-l1-source-checkpoint\n\nP1: Midgard public testnet (stage 0)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-15T03:23:42Z"
+    },
+    {
+      "sha": "80472458379903213977d30583c99c494f40a0bd",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/80472458379903213977d30583c99c494f40a0bd",
+      "message": "Disconnect the fake L1 node only after the follower reaches the tip\n\nThe sidecar used to drop the connection 300 ms after opening the stream. When the follower or the test fell behind it could miss the at-tip state and wait for a recovery it had not triggered. Drive loss and recovery with a single marker in the test directory so both stores observe the same sequence.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-15T02:16:58Z"
+    },
     {
       "sha": "ba37956f11a06fe9d8e197db5d9163f51842ea7e",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ba37956f11a06fe9d8e197db5d9163f51842ea7e",
@@ -92,34 +120,6 @@
       "message": "Assert forced CEK interruptions without an untyped object field",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-13T23:14:54Z"
-    },
-    {
-      "sha": "0d36e03f7aedfb3b7cd02c216a427adce7620d9e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0d36e03f7aedfb3b7cd02c216a427adce7620d9e",
-      "message": "Replay mixed watcher blocks with strict native validation\n\nResolve each UTxO snapshot at the current root and leave input existence and script execution to native replay. Verify the committed transitions before publishing. Retain independent verdicts for ordered diagnosis and open signer proofs for the selected finding.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-13T22:20:43Z"
-    },
-    {
-      "sha": "8e63d484a552af846f271470ef7188daf6ea7393",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8e63d484a552af846f271470ef7188daf6ea7393",
-      "message": "Let strict native replay certify ordinary watcher payments\n\nBind the native verdict to the authenticated block inputs and return its ordered ledger updates. Check those updates against DA and transition commitments before publication. Fall back to ordered classification whenever coverage is incomplete. Remove the duplicate TypeScript payment rules and speculative output proof worker.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-13T20:03:02Z"
-    },
-    {
-      "sha": "7346e51da33559ce03b0d3fd502794db1d1890e8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/7346e51da33559ce03b0d3fd502794db1d1890e8",
-      "message": "Retire the two obsolete watcher module size exceptions",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-13T18:51:13Z"
-    },
-    {
-      "sha": "09eec5dc352a9f501d007b4aaab2ddf1008b5c7b",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/09eec5dc352a9f501d007b4aaab2ddf1008b5c7b",
-      "message": "Walk dependent watcher headers in order and use the admitted context\n\nRemove unused parallel scheduling and the duplicate decision gate. Keep the authority and rollback checks and carry the authenticated L1 events into structural proofs.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-13T17:23:25Z"
     }
   ],
   "contributors": [
@@ -512,7 +512,7 @@
     },
     {
       "week": 1785628800,
-      "total": 190
+      "total": 188
     },
     {
       "week": 1786233600,
@@ -572,7 +572,7 @@
     },
     {
       "week": 1794700800,
-      "total": 228
+      "total": 227
     },
     {
       "week": 1795305600,
@@ -580,7 +580,7 @@
     },
     {
       "week": 1795910400,
-      "total": 116
+      "total": 115
     },
     {
       "week": 1796515200,
@@ -588,7 +588,7 @@
     },
     {
       "week": 1797120000,
-      "total": 28
+      "total": 32
     }
   ]
 }
