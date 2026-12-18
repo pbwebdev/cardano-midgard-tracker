@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-17T12:41:42.039Z",
+  "fetchedAt": "2026-12-18T12:18:42.716Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 223
+    "open_issues_count": 220
   },
   "languages": {
     "Aiken": 359544,
@@ -166,10 +166,7 @@
       "contributions": 72
     },
     {
-      "login": "0xBora",
-      "html_url": "https://github.com/0xBora",
-      "avatar_url": "assets/avatars/0xBora.png",
-      "contributions": 58
+      "contributions": 51
     },
     {
       "login": "HarunJr",
@@ -200,6 +197,12 @@
       "html_url": "https://github.com/elRaulito",
       "avatar_url": "assets/avatars/elRaulito.png",
       "contributions": 11
+    },
+    {
+      "login": "0xBora",
+      "html_url": "https://github.com/0xBora",
+      "avatar_url": "assets/avatars/0xBora.png",
+      "contributions": 7
     },
     {
       "login": "SuganyaAK",
@@ -326,12 +329,6 @@
   ],
   "issues": [
     {
-      "number": 1011,
-      "title": "Under load, follower-gate closures fail validation batches, and the retry reorders validation so admitted chained transactions are rejected",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1011",
-      "updated_at": "2026-12-10T17:01:20Z"
-    },
-    {
       "number": 979,
       "title": "Throughput ceiling: one own block per L1 block (owner decision: pipelining or larger blocks)",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/979",
@@ -378,6 +375,12 @@
       "title": "[T5] Build mg-node public HTTP RPC, local /tx/evaluate (+additionalUtxos), and multi-operator /submit router",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1004",
       "updated_at": "2026-11-30T18:19:27Z"
+    },
+    {
+      "number": 1003,
+      "title": "[T4] Build mg-node bounded rollback-safe SQLite read projection",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1003",
+      "updated_at": "2026-11-30T18:19:25Z"
     }
   ],
   "releases": [],
@@ -424,7 +427,7 @@
     },
     {
       "week": 1772323200,
-      "total": 25
+      "total": 26
     },
     {
       "week": 1772928000,
@@ -464,7 +467,7 @@
     },
     {
       "week": 1778371200,
-      "total": 40
+      "total": 39
     },
     {
       "week": 1778976000,
@@ -480,7 +483,7 @@
     },
     {
       "week": 1780790400,
-      "total": 18
+      "total": 32
     },
     {
       "week": 1781395200,
@@ -504,11 +507,11 @@
     },
     {
       "week": 1784419200,
-      "total": 47
+      "total": 26
     },
     {
       "week": 1785024000,
-      "total": 200
+      "total": 100
     },
     {
       "week": 1785628800,
@@ -532,15 +535,15 @@
     },
     {
       "week": 1788652800,
-      "total": 46
+      "total": 1
     },
     {
       "week": 1789257600,
-      "total": 32
+      "total": 0
     },
     {
       "week": 1789862400,
-      "total": 174
+      "total": 151
     },
     {
       "week": 1790467200,
@@ -548,11 +551,11 @@
     },
     {
       "week": 1791072000,
-      "total": 482
+      "total": 465
     },
     {
       "week": 1791676800,
-      "total": 169
+      "total": 272
     },
     {
       "week": 1792281600,
@@ -572,11 +575,11 @@
     },
     {
       "week": 1794700800,
-      "total": 32
+      "total": 201
     },
     {
       "week": 1795305600,
-      "total": 225
+      "total": 212
     },
     {
       "week": 1795910400,
