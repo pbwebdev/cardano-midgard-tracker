@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-18T12:18:42.716Z",
+  "fetchedAt": "2026-12-19T11:43:49.235Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 220
+    "open_issues_count": 219
   },
   "languages": {
     "Aiken": 359544,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "9903f300d5b23f29fe4a1eb0503c2a7b1a4612fc",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9903f300d5b23f29fe4a1eb0503c2a7b1a4612fc",
-      "message": "Fix three node CI test failures that depend on runner timing and emulator defaults\n\nThe published workflow deployment emulator names protocol version 11 and uses mainnet cost models, so the default evaluator accepts the state queue validators' protocol 11 builtins in the watcher journeys.\n\nThe concurrent batch rate-limit test slows the per-client refill to almost nothing and expects exactly the burst, so its counts no longer depend on how long the runner takes.\n\nfreeLoopbackPort picks a random port below the ephemeral range and checks that it binds, so another socket cannot be handed the port between its release and the caller's bind.",
+      "sha": "f50b64a633c9e01ea4e4136ca2e6c22488cf1224",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f50b64a633c9e01ea4e4136ca2e6c22488cf1224",
+      "message": "Pin the pnpm store hash the pinned Node produces\n\nNix CI failed on a hash mismatch in the workspace's pnpm store. The hash\nwas taken while pnpm still ran on nixpkgs' own Node, and was not taken\nagain after the same commit moved pnpm onto the pinned Node 24. The two\nstores hold the same 19,761 files and the same index rows; they differ in\ntwo bytes, the version of SQLite stamped into the index's header (3.53.3\nthen, 3.51.2 under Node 24.22.3). The old store stayed in the local Nix\nstore, so local builds reused it and never recomputed the hash.\n\nThe new hash is the one CI printed and a local rebuild reproduces.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-16T18:22:24Z"
+      "authorDate": "2026-12-18T23:15:51Z"
     },
     {
-      "sha": "9596e093808d46306f6d345d8310721600a620c9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9596e093808d46306f6d345d8310721600a620c9",
-      "message": "Fix node CI tests after batched state queue merges\n\nThe finalize DB-count test calls foldMerge with its one argument and sets the merge point through setMergePoints.\n\nThe reserve-payout and availability-challenge replay helpers pass the protocol major version to the evaluator, so scripts using dropList evaluate at protocol 11 as they do in the emulator.\n\nThe merge-permit emulator test matures its two blocks one at a time, because a merge now takes every mature block at the front of the queue.\n\nThe DA committee test pools wait for their sessions to close before the suite database is force-dropped, which removes an unhandled 57P01 error on slow runners.",
+      "sha": "ce8eac176535b3e5b0d17dc4a87a21d597a94f6e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ce8eac176535b3e5b0d17dc4a87a21d597a94f6e",
+      "message": "Pass a devnet fault removed before the honest node reported it\n\nA devnet drill failed with \"Our node never reported landed_block_invalid\"\nalthough the watcher had proven and removed the fault: the removal landed\nabout two seconds after the fault, before the honest node's hold could be\nsampled. That node has no turn in the adversary's shift, so there is no\nrefusal to observe. When the removal is checked to appoint the honest\noperator, the hold is now recorded if seen and no longer required. A\nPreprod drill, where the honest node's shift starts on the fault, still\nrequires it.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-16T16:58:57Z"
+      "authorDate": "2026-12-18T20:54:37Z"
     },
     {
-      "sha": "2ab7ad9f6849e365e426c6348f0150c3c01b8fa0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2ab7ad9f6849e365e426c6348f0150c3c01b8fa0",
-      "message": "Serve the last signed soft view and keep it across landings and restarts\n\nA node with the soft feed enabled no longer answers 503 or leaves rotation when the operator is silent, restarting or unreachable. Reads return the last view signed over the landed tip, or landed state without one, and report its state in X-Midgard-Soft-Head and on /readyz as softHead.\n\nA gossiped head or batch is dropped when signed more than 60 s before or 5 s after the local clock, the bounds the OP Stack applies to gossiped unsafe blocks. Replayed batches are exempt, and a node that has heard no live head for 15 s asks its peers.\n\nThe sequencer holds transactions admitted while it switches parent instead of restarting its stream. A caught-up node stays current across a clean landing, including a whole-view or empty one, and asks a peer for batches on the new parent. Across a stream restart the node serves the view it had until the replacement is complete. A batch that cannot be applied is named on /readyz and retried only on the idle check and after a landing. soft_feed_stream_restarts_total counts restarts.",
+      "sha": "cae06b8e374e8a18bba7b24a334c22352b5a4aad",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/cae06b8e374e8a18bba7b24a334c22352b5a4aad",
+      "message": "Test mg-node's soft-feed rule where the CLI applies it\n\nThe default test set the runtime's own parameter, which the CLI never\nleaves unset. The rule the CLI applies (on unless --no-soft-feed or a\nconfig's softFeed: false) is now one function with its three cases\ntested, and the remaining runtime test is named for what it covers.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-16T03:21:12Z"
+      "authorDate": "2026-12-18T20:46:52Z"
     },
     {
-      "sha": "5caeb29cee8fe5293562d380e308a9dc3494468c",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5caeb29cee8fe5293562d380e308a9dc3494468c",
-      "message": "Fill multi-header commits and keep the soft head current across landings\n\nPace commits by the fitted L1 prefix while keeping time and event triggers. Read one ordered pending queue for commits, peer repair and replay. Leave admissions in place through refused submissions.\n\nTrack signed soft heads over a disk-backed overlay, recover gaps from the active stream and keep wallet reads pinned to the matching landed tip. Persist relay identity and let the supervisor restart a failed node.",
+      "sha": "084ddd652dc86e962d95e35def6ee93afd3113ee",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/084ddd652dc86e962d95e35def6ee93afd3113ee",
+      "message": "Align two store-wipe mentions with the rewritten rule\n\nThe devnet skill still said a partial wipe means a redeploy, and the\noperator overview named two of a node's stores where the procedure lists\nthem all.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-16T00:51:54Z"
+      "authorDate": "2026-12-18T20:46:44Z"
     },
     {
-      "sha": "011491232207634a173ee7183c6ad22b1dc8fbb7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/011491232207634a173ee7183c6ad22b1dc8fbb7",
-      "message": "Batch state queue commitments and merge mature prefixes on Cardano\n\nKeep each header independently disputable while sharing transaction overhead across up to twenty appends. Fit commits and merges to the available ledger budget and preserve the unsubmitted suffix.\n\nAggregate producer fees and event leaves in queue order, and carry the same boundaries through replay, native promotion, rollback and fault proofs.",
+      "sha": "a66e58a11c2a21334e734931e63be201c85c99fe",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a66e58a11c2a21334e734931e63be201c85c99fe",
+      "message": "Plan no touched-file lint on a full run\n\nA full run lints the whole workspace under demo-lint; the touched-file\ncheck planned an empty step list there and was reported as run.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-15T16:48:55Z"
+      "authorDate": "2026-12-18T20:46:44Z"
     },
     {
-      "sha": "ce96586716ee2b3e10f0f79225a1b4dfc73b99f1",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ce96586716ee2b3e10f0f79225a1b4dfc73b99f1",
-      "message": "Merge pull request #471 from Anastasia-Labs/colll78/canonical-v1-watcher-l1-source-checkpoint\n\nP1: Midgard public testnet (stage 0)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-15T03:23:42Z"
+      "sha": "9eb662905c73799ed8acf26ca3746af4216efb2e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9eb662905c73799ed8acf26ca3746af4216efb2e",
+      "message": "Start the test Postgres with binaries of its data directory's major\n\nThe script took the first PostgreSQL it found, so a data directory\ninitialised by 17 failed to start under a 15 that sorted first in the Nix\nstore. It now takes the first candidate whose major matches the data\ndirectory, and names both versions when none does.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-18T20:46:44Z"
     },
     {
-      "sha": "80472458379903213977d30583c99c494f40a0bd",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/80472458379903213977d30583c99c494f40a0bd",
-      "message": "Disconnect the fake L1 node only after the follower reaches the tip\n\nThe sidecar used to drop the connection 300 ms after opening the stream. When the follower or the test fell behind it could miss the at-tip state and wait for a recovery it had not triggered. Drive loss and recovery with a single marker in the test directory so both stores observe the same sequence.",
+      "sha": "5e972b134ff32c6fe603f2122e056ac1f912b2f8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5e972b134ff32c6fe603f2122e056ac1f912b2f8",
+      "message": "State Node 24 in the remaining contributor and package docs\n\nThe root README, the local-dev page and the acceptance reference still\nasked for Node 22.16, and three package READMEs and the release doc gave\n22.x floors that the packages' engines field no longer accepts.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-15T02:16:58Z"
+      "authorDate": "2026-12-18T20:46:44Z"
     },
     {
-      "sha": "ba37956f11a06fe9d8e197db5d9163f51842ea7e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ba37956f11a06fe9d8e197db5d9163f51842ea7e",
-      "message": "Refresh the Nix pnpm store for the DA listener fix\n\nThe lockfile now resolves main-event 1.0.5. The previous fixed-output hash selected a store without its tarball and blocked the offline install.",
+      "sha": "a1a80717c120244181b250b6a55d42b8fb681195",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a1a80717c120244181b250b6a55d42b8fb681195",
+      "message": "Hold the Node major guards to the toolchain manifest\n\nThree tools refuse to run on another Node major and each hard-coded 24.\nThe pin checker now reads those guards and fails when one differs from\nthe manifest's major, so the next Node move cannot leave one behind.\ne2e-stack refuses any other major, as the other two do, instead of\naccepting every newer one.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T23:45:37Z"
+      "authorDate": "2026-12-18T20:46:43Z"
     },
     {
-      "sha": "c3c7c8444a8d24035d6f24f65c1632505e0839f2",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c3c7c8444a8d24035d6f24f65c1632505e0839f2",
-      "message": "Release both DA pubsub listeners when the client stops\n\nOn Node 22 a garbage collection could leave the message listener active after the shared signal aborted. Resolve main-event at 1.0.5 so it removes the registered wrappers. Remove the stale workaround notes and release the readiness listeners once the test peers are ready.\n\nCheck both registrations before and after shutdown directly. The old dispatch spy could only see callbacks that happened to fire.",
+      "sha": "da617221286ddfcf7d0f4119cd8a9215892126e0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/da617221286ddfcf7d0f4119cd8a9215892126e0",
+      "message": "Check a committee tick at its deadline is left alone\n\nThe hung-tick test only covered a tick past the deadline, so an exit one\nmillisecond early would have passed it.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T23:31:59Z"
+      "authorDate": "2026-12-18T20:46:43Z"
     },
     {
-      "sha": "8dd08702dc6408a89ab1bb404d43bf9073957af0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8dd08702dc6408a89ab1bb404d43bf9073957af0",
-      "message": "Shorten the simulated maturity period in the DA queue expiry test\n\nThe queue and exit assertions ran after 68 empty L1 blocks, each with a database prune. That setup pushed the test past five seconds in CI. Cross a four-slot horizon with eleven blocks instead, preserving signing, finality, deletion and the original timeout.",
+      "sha": "d4def41d29f38f2eb30204126e2957ef957cc025",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d4def41d29f38f2eb30204126e2957ef957cc025",
+      "message": "Simplify the devnet fault drill's harness\n\nA stack journey's attachment now comes back from open() with its context,\nbuilt from the roles the journey opened with, so nothing reads the\nattachment before the roles exist and the fall-back to node 2 is gone.\n\nThe scheduler appointment a removal made is read in the same Kupo query\nthat already reads the fault's shifts, through one datum parser shared\nwith the drill's role choice. A further node stops through stopSupervisor.\nThe journeys always publish under the default schedule: nothing wrote the\nschedule file they read.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T22:42:11Z"
+      "authorDate": "2026-12-18T20:46:42Z"
     },
     {
-      "sha": "9902e68aeba4c5587a4b344969f02ac6fbe6479b",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9902e68aeba4c5587a4b344969f02ac6fbe6479b",
-      "message": "Check the intersection rollback before the next live Cardano block\n\nThe node intersects at the second point in this scenario. Assert and acknowledge the rollback that uses the only stream credit, then verify the next block. Require a block after the forced transport restart so the test observes resumption.",
+      "sha": "beb4a20b8c7734bdc0a41cb4cec8d66bd48f6e68",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/beb4a20b8c7734bdc0a41cb4cec8d66bd48f6e68",
+      "message": "Keep the watcher's last prover-wallet count when a read fails\n\nA failed read of the prover wallet reset the watcher to ready, so a\nwatcher with an empty wallet reported ready for as long as its provider\nwas down. The count now stays as last read. The wallet's coins are counted\nwith the same predicate the proofs fund from.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T21:45:40Z"
+      "authorDate": "2026-12-18T20:46:22Z"
     },
     {
-      "sha": "9c77315c6a60252bbf25f67c5df4003430edabca",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9c77315c6a60252bbf25f67c5df4003430edabca",
-      "message": "Collect devnet fees through the operators that earned them\n\nA shift can leave the first node with no fee account or split the fees between producers. Record each balance before claiming, run claims and closures serially in the corresponding node context, and verify the total reserve debit and token preservation. Scope the resume records to their fee account.",
+      "sha": "ab2667fcd4dab653cedc0f4a1310f26941e425d8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ab2667fcd4dab653cedc0f4a1310f26941e425d8",
+      "message": "Finish a retained-payload start hook the node stopped mid-way\n\nA node stopped while the start hook waited on the soft-feed relay left\nthat relay running: the hook was interrupted before it stored what it had\nstarted, so the stop hook had nothing to close. The hook now runs to its\nend once begun, and a stop that arrives before it skips it.\n\nA server or publisher whose close rejects is logged and the rest of the\nshutdown still runs; a rejected publisher close used to end the stop hook\nas a defect and skip the server's close.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T19:25:12Z"
+      "authorDate": "2026-12-18T20:46:21Z"
     },
     {
-      "sha": "026af8e59ad2a11b9adbdb848e99c45127fd66f1",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/026af8e59ad2a11b9adbdb848e99c45127fd66f1",
-      "message": "Build the native validator for replay tests and supply the watcher DA geometry\n\nA clean runner could only take the fallback path or fail during native input extraction before the intended import rejection. Declare validation alongside MPF for both suites and cache both Rust builds. Give the journey session its manifest geometry before it starts the retained reader.",
+      "sha": "f481742db6564aed3cbf3dfc599e98d1ff0be6cb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f481742db6564aed3cbf3dfc599e98d1ff0be6cb",
+      "message": "Hold a stopped devnet node and run the fault drill with one command\n\nA node whose operator was removed exits 0, and the supervisor left it\nstopped only in memory: status reported nothing, a later join-node waited\nits whole timeout, and a supervisor restart forgot it. The supervisor now\nrecords the same hold a drill uses. status reports the service as held, a\nwait on a held service fails at once naming join-node, and join-node\nreleases the hold before it looks for a running supervisor.\n\ndevnet-stack fault-journey runs the replay warm-up and the watcher fault\njourneys against a run and registers the adversary's operator again when\nthe journey left its node held. The Makefile gains targets for it, for\njoin-node and for the wallet journey, and its devnet targets now refuse a\nmissing RUN_DIR instead of failing inside the tool.\n\nup names the cause when Docker has no address pool left for the run's\nnetwork. The fee baseline no longer special-cases journals written before\nit existed, and join-node validates its options once.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T18:13:45Z"
+      "authorDate": "2026-12-18T20:45:55Z"
     },
     {
-      "sha": "0ba9c99abb877a70007a7bb6a8f7a72a09111706",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0ba9c99abb877a70007a7bb6a8f7a72a09111706",
-      "message": "Include workspace manifests in the isolated campaign test",
+      "sha": "1344801e6fe37503469d8f94e5695e884f181254",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1344801e6fe37503469d8f94e5695e884f181254",
+      "message": "Allow a node to wipe its stores and rejoin from a peer\n\nThe rule that local state is never wiped without an on-chain redeploy\ndates from when a node's database was the only copy of L2 state. A\nsequencer or mg-node now takes the confirmed ledger from a peer, checked\nagainst the UTxO root on L1, and replays the blocks above it from\nretained DA, so its stores are a rebuildable copy.\n\nThe operator page now gives the wipe-and-rejoin procedure for a\ncorrupted store or a node down past the DA retention window, and what a\nwipe never covers: part of a node's stores, a DA committee member inside\nthe retention window, a watcher with a proof in progress, and a failure\nthat is not a lost store. With no peer serving the ledger a fresh\ndeployment is still the only route.\n\nThe agent rule, the sequencer README, the skills and the readiness\nrecord say the same, and the rehearsal gains a wipe-and-rejoin drill for\noperator-2. That drill has not been run: the path is covered by the\nfresh-node emulator test and a code read only.\n\nRefs #746",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T17:54:58Z"
+      "authorDate": "2026-12-18T19:34:15Z"
     },
     {
-      "sha": "332ce2e30a4c20d5882fe7f030fc9bd46d498dc5",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/332ce2e30a4c20d5882fe7f030fc9bd46d498dc5",
-      "message": "Build the RPC before starting a private devnet campaign\n\nThe devnet supervisor launches mg-node alongside the sequencer. The campaign supplies --no-build, so a clean checkout must already have the RPC executable when the stack checks for stale distributions. Include it in the runtime build and test the shipped campaign against that requirement.",
+      "sha": "0a5a1de5fbacbd550f8caf4c717d9ab5bc5a7679",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0a5a1de5fbacbd550f8caf4c717d9ab5bc5a7679",
+      "message": "Exit a DA committee member whose tick hangs\n\nA tick still in flight past the L1 view deadline failed /healthz with\ncommittee_tick_hung, and nothing acted on it: the Preprod stack runs each\nmember with a restart policy and no health check, and Docker does not\nrestart an unhealthy container. A wedged member stayed wedged until\nsomeone noticed.\n\nThe tick's interval now abandons a tick that has outrun the deadline and\nreports it. The runtime treats that as a fault: it stops without waiting\nfor the hung tick and exits non-zero, so the restart policy starts a new\nprocess. A blocked event loop still needs an outside monitor.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-14T17:40:07Z"
+      "authorDate": "2026-12-18T07:15:47Z"
     }
   ],
   "contributors": [
@@ -329,6 +329,12 @@
   ],
   "issues": [
     {
+      "number": 1012,
+      "title": "Pre-push gate passes three CI failures a toolchain change causes, and waits 30 minutes on an abandoned lease",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1012",
+      "updated_at": "2026-12-19T00:18:24Z"
+    },
+    {
       "number": 979,
       "title": "Throughput ceiling: one own block per L1 block (owner decision: pipelining or larger blocks)",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/979",
@@ -375,12 +381,6 @@
       "title": "[T5] Build mg-node public HTTP RPC, local /tx/evaluate (+additionalUtxos), and multi-operator /submit router",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1004",
       "updated_at": "2026-11-30T18:19:27Z"
-    },
-    {
-      "number": 1003,
-      "title": "[T4] Build mg-node bounded rollback-safe SQLite read projection",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1003",
-      "updated_at": "2026-11-30T18:19:25Z"
     }
   ],
   "releases": [],
@@ -451,23 +451,23 @@
     },
     {
       "week": 1775952000,
-      "total": 28
+      "total": 32
     },
     {
       "week": 1776556800,
-      "total": 28
+      "total": 29
     },
     {
       "week": 1777161600,
-      "total": 10
+      "total": 26
     },
     {
       "week": 1777766400,
-      "total": 19
+      "total": 33
     },
     {
       "week": 1778371200,
-      "total": 39
+      "total": 41
     },
     {
       "week": 1778976000,
@@ -487,7 +487,7 @@
     },
     {
       "week": 1781395200,
-      "total": 20
+      "total": 21
     },
     {
       "week": 1782000000,
@@ -507,11 +507,11 @@
     },
     {
       "week": 1784419200,
-      "total": 26
+      "total": 47
     },
     {
       "week": 1785024000,
-      "total": 100
+      "total": 202
     },
     {
       "week": 1785628800,
@@ -535,15 +535,15 @@
     },
     {
       "week": 1788652800,
-      "total": 1
+      "total": 46
     },
     {
       "week": 1789257600,
-      "total": 0
+      "total": 32
     },
     {
       "week": 1789862400,
-      "total": 151
+      "total": 174
     },
     {
       "week": 1790467200,
@@ -551,7 +551,7 @@
     },
     {
       "week": 1791072000,
-      "total": 465
+      "total": 482
     },
     {
       "week": 1791676800,
@@ -575,11 +575,11 @@
     },
     {
       "week": 1794700800,
-      "total": 201
+      "total": 227
     },
     {
       "week": 1795305600,
-      "total": 212
+      "total": 225
     },
     {
       "week": 1795910400,
@@ -591,7 +591,7 @@
     },
     {
       "week": 1797120000,
-      "total": 35
+      "total": 70
     }
   ]
 }
