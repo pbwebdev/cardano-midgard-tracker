@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-20T11:51:15.820Z",
+  "fetchedAt": "2026-12-21T14:42:17.608Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 219
+    "open_issues_count": 117
   },
   "languages": {
     "Aiken": 359544,
@@ -16,6 +16,62 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "096f7745adef736ef1e9de11dfe3e2925735660e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/096f7745adef736ef1e9de11dfe3e2925735660e",
+      "message": "Judge a change against tx-validation, the branch work integrates into\n\nPreflight compared HEAD with a branch that work no longer lands on. That\nbranch had fallen 44 commits behind tx-validation, a gap of 406 files that\nincludes the lockfile and the toolchain pins, so every run judged the gap\nagain and every push was a full run.\n\nThe default base is tx-validation now. A push to it is judged on what it\nadds: a full run only when the push itself changes a shared input.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-20T21:03:12Z"
+    },
+    {
+      "sha": "fadcce9f725a7a7ff21f48e16b84bfa03c419b49",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/fadcce9f725a7a7ff21f48e16b84bfa03c419b49",
+      "message": "Lint the whole workspace when a file the ESLint configuration imports changes\n\nA bounded push lints the TypeScript it touches unless it changes what lint\nreads for every file. That list had the configuration and the plugin but\nmissed two files the configuration imports: the module-size exceptions and\nthe fault-proof restricted-syntax rules. A push that changed either linted\nonly the files it touched.\n\nBoth are in the list now, and a test holds the list to the configuration's\nimports, so a new import cannot be left out.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-20T17:09:40Z"
+    },
+    {
+      "sha": "cff802cf0b93ebb88a8510e4581470b585a4e155",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/cff802cf0b93ebb88a8510e4581470b585a4e155",
+      "message": "Keep each Nix dependency hash with a record of its inputs\n\nThe flake pins two fetches by hash: the workspace's pnpm store and the\nnode transport's Go modules. A stale hash failed Nix CI only. A local\nbuild reuses what it already built under the old hash and never\nrecomputes it, and no check covered demo/flake.nix.\n\nBoth hashes move to demo/nix/fixed-output-hashes.json, each with a record\nof what it was taken from: the lockfile, the patches or the imported Go\npackages, the Node, pnpm or Go pin, and the flake files.\n\nscripts/release/nix-hashes.mjs compares the records with the tree. It\nneeds no Nix, runs before a push and in Repo Tools CI, and names the input\nthat changed. With --write it asks Nix for each stale hash, rebuilding an\noutput that is already built so that the cached one cannot answer. A\ncontributor without Nix records the hash Nix CI printed with --hash.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-20T16:43:58Z"
+    },
+    {
+      "sha": "3d18e3ac96e8fbcc69a7db6d9a49704629dbf433",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3d18e3ac96e8fbcc69a7db6d9a49704629dbf433",
+      "message": "Lint the whole workspace on a push whose reach is not its files\n\nA full pre-push run linted nothing: the whole-workspace lint was not a\npre-push check, and the touched-file lint plans no step on a full run. A\nfull run is chosen when a change's reach cannot be bounded, a lockfile or\ntoolchain change, which is when a file the push does not touch can start\nto fail. The @types/node 24 bump did that to one file, and only CI saw it.\n\nThe two lint checks are one now. On a push it lints the touched TypeScript\nwhen the change is bounded, and the whole workspace on a full run or when\nthe push changes what lint reads for every file: the ESLint configuration,\nthe workspace's rules and baseline, or a tsconfig. Outside a push it is the\nCI step, as before.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-20T16:43:57Z"
+    },
+    {
+      "sha": "1952ed9773f733c102883cdaeb9a503ca69f7753",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1952ed9773f733c102883cdaeb9a503ca69f7753",
+      "message": "Name the files a --changed test run selected\n\nThe summary of a --changed run gave only a count, so it could not answer\nwhether a given test had run. It lists the selected files now, the first\n30 of them; the receipt keeps the whole list.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-20T16:43:47Z"
+    },
+    {
+      "sha": "5fb73511a2857780663a2221bad94011849bbee2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5fb73511a2857780663a2221bad94011849bbee2",
+      "message": "Take over the lease of a run that was killed\n\nA gate or build stopped by a kill left its leases behind, and so did the\nruns it had started. The next run waited 30 minutes on each and then\nfailed with \"resource busy\", although `resources list` already showed the\nlease as abandoned. One of those leases, memory-heavy-build, is shared by\nevery checkout on the machine.\n\nA waiter now takes over a lease once its owner is abandoned, under the\ntest `resources reclaim` already applies: a complete record of an owner\nthat is gone, with no managed process group left. It says so on stderr. A\nhalf-written record, a live owner and an owner it cannot observe are\nwaited for as before.\n\nA waiter that times out names the owner's pid, the time it took the lease\nand its state.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-20T16:43:47Z"
+    },
+    {
+      "sha": "8f89d0d044de470821ae0b6c2518fb40c75b0dd7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8f89d0d044de470821ae0b6c2518fb40c75b0dd7",
+      "message": "Drop a sequencer test of a start hook that never ends\n\nThe retained-payload server's start hook now runs to its end once begun,\nso that a node stopped mid-way still closes what the hook started. One\nolder test interrupted a hook that never ends and expected the stop hook\nto run; under the new rule that hook cannot be stopped, and the test hung\nuntil its 7-minute limit.\n\nIts first half, a hook that throws, stays. The stop-mid-hook case is\ncovered by \"finishes a start hook the node stopped mid-way and closes\nwhat it started\".",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-19T00:16:52Z"
+    },
+    {
+      "sha": "67eed06bb98f33c2f0eddc181f749af78eff928a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/67eed06bb98f33c2f0eddc181f749af78eff928a",
+      "message": "Reject a stress-corpus worker failure with an Error\n\nNode 24's types declare a worker's error event as any value, since a\nworker can throw one that is not an Error. The corpus generator passed it\nstraight to reject, which the workspace lint refuses. It now wraps a\nnon-Error as the block-replay worker pool does.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-19T00:16:52Z"
+    },
     {
       "sha": "f50b64a633c9e01ea4e4136ca2e6c22488cf1224",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f50b64a633c9e01ea4e4136ca2e6c22488cf1224",
@@ -64,62 +120,6 @@
       "message": "State Node 24 in the remaining contributor and package docs\n\nThe root README, the local-dev page and the acceptance reference still\nasked for Node 22.16, and three package READMEs and the release doc gave\n22.x floors that the packages' engines field no longer accepts.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-18T20:46:44Z"
-    },
-    {
-      "sha": "a1a80717c120244181b250b6a55d42b8fb681195",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a1a80717c120244181b250b6a55d42b8fb681195",
-      "message": "Hold the Node major guards to the toolchain manifest\n\nThree tools refuse to run on another Node major and each hard-coded 24.\nThe pin checker now reads those guards and fails when one differs from\nthe manifest's major, so the next Node move cannot leave one behind.\ne2e-stack refuses any other major, as the other two do, instead of\naccepting every newer one.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:43Z"
-    },
-    {
-      "sha": "da617221286ddfcf7d0f4119cd8a9215892126e0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/da617221286ddfcf7d0f4119cd8a9215892126e0",
-      "message": "Check a committee tick at its deadline is left alone\n\nThe hung-tick test only covered a tick past the deadline, so an exit one\nmillisecond early would have passed it.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:43Z"
-    },
-    {
-      "sha": "d4def41d29f38f2eb30204126e2957ef957cc025",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d4def41d29f38f2eb30204126e2957ef957cc025",
-      "message": "Simplify the devnet fault drill's harness\n\nA stack journey's attachment now comes back from open() with its context,\nbuilt from the roles the journey opened with, so nothing reads the\nattachment before the roles exist and the fall-back to node 2 is gone.\n\nThe scheduler appointment a removal made is read in the same Kupo query\nthat already reads the fault's shifts, through one datum parser shared\nwith the drill's role choice. A further node stops through stopSupervisor.\nThe journeys always publish under the default schedule: nothing wrote the\nschedule file they read.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:42Z"
-    },
-    {
-      "sha": "beb4a20b8c7734bdc0a41cb4cec8d66bd48f6e68",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/beb4a20b8c7734bdc0a41cb4cec8d66bd48f6e68",
-      "message": "Keep the watcher's last prover-wallet count when a read fails\n\nA failed read of the prover wallet reset the watcher to ready, so a\nwatcher with an empty wallet reported ready for as long as its provider\nwas down. The count now stays as last read. The wallet's coins are counted\nwith the same predicate the proofs fund from.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:22Z"
-    },
-    {
-      "sha": "ab2667fcd4dab653cedc0f4a1310f26941e425d8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ab2667fcd4dab653cedc0f4a1310f26941e425d8",
-      "message": "Finish a retained-payload start hook the node stopped mid-way\n\nA node stopped while the start hook waited on the soft-feed relay left\nthat relay running: the hook was interrupted before it stored what it had\nstarted, so the stop hook had nothing to close. The hook now runs to its\nend once begun, and a stop that arrives before it skips it.\n\nA server or publisher whose close rejects is logged and the rest of the\nshutdown still runs; a rejected publisher close used to end the stop hook\nas a defect and skip the server's close.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:21Z"
-    },
-    {
-      "sha": "f481742db6564aed3cbf3dfc599e98d1ff0be6cb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f481742db6564aed3cbf3dfc599e98d1ff0be6cb",
-      "message": "Hold a stopped devnet node and run the fault drill with one command\n\nA node whose operator was removed exits 0, and the supervisor left it\nstopped only in memory: status reported nothing, a later join-node waited\nits whole timeout, and a supervisor restart forgot it. The supervisor now\nrecords the same hold a drill uses. status reports the service as held, a\nwait on a held service fails at once naming join-node, and join-node\nreleases the hold before it looks for a running supervisor.\n\ndevnet-stack fault-journey runs the replay warm-up and the watcher fault\njourneys against a run and registers the adversary's operator again when\nthe journey left its node held. The Makefile gains targets for it, for\njoin-node and for the wallet journey, and its devnet targets now refuse a\nmissing RUN_DIR instead of failing inside the tool.\n\nup names the cause when Docker has no address pool left for the run's\nnetwork. The fee baseline no longer special-cases journals written before\nit existed, and join-node validates its options once.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:45:55Z"
-    },
-    {
-      "sha": "1344801e6fe37503469d8f94e5695e884f181254",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1344801e6fe37503469d8f94e5695e884f181254",
-      "message": "Allow a node to wipe its stores and rejoin from a peer\n\nThe rule that local state is never wiped without an on-chain redeploy\ndates from when a node's database was the only copy of L2 state. A\nsequencer or mg-node now takes the confirmed ledger from a peer, checked\nagainst the UTxO root on L1, and replays the blocks above it from\nretained DA, so its stores are a rebuildable copy.\n\nThe operator page now gives the wipe-and-rejoin procedure for a\ncorrupted store or a node down past the DA retention window, and what a\nwipe never covers: part of a node's stores, a DA committee member inside\nthe retention window, a watcher with a proof in progress, and a failure\nthat is not a lost store. With no peer serving the ledger a fresh\ndeployment is still the only route.\n\nThe agent rule, the sequencer README, the skills and the readiness\nrecord say the same, and the rehearsal gains a wipe-and-rejoin drill for\noperator-2. That drill has not been run: the path is covered by the\nfresh-node emulator test and a code read only.\n\nRefs #746",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T19:34:15Z"
-    },
-    {
-      "sha": "0a5a1de5fbacbd550f8caf4c717d9ab5bc5a7679",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0a5a1de5fbacbd550f8caf4c717d9ab5bc5a7679",
-      "message": "Exit a DA committee member whose tick hangs\n\nA tick still in flight past the L1 view deadline failed /healthz with\ncommittee_tick_hung, and nothing acted on it: the Preprod stack runs each\nmember with a restart policy and no health check, and Docker does not\nrestart an unhealthy container. A wedged member stayed wedged until\nsomeone noticed.\n\nThe tick's interval now abandons a tick that has outrun the deadline and\nreports it. The runtime treats that as a fault: it stops without waiting\nfor the hung tick and exits non-zero, so the restart policy starts a new\nprocess. A blocked event loop still needs an outside monitor.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T07:15:47Z"
     }
   ],
   "contributors": [
@@ -329,10 +329,10 @@
   ],
   "issues": [
     {
-      "number": 1012,
-      "title": "Pre-push gate passes three CI failures a toolchain change causes, and waits 30 minutes on an abandoned lease",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1012",
-      "updated_at": "2026-12-19T00:18:24Z"
+      "number": 696,
+      "title": "Devnet reliability program: remaining work",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/696",
+      "updated_at": "2026-12-20T17:11:54Z"
     },
     {
       "number": 979,
@@ -341,46 +341,46 @@
       "updated_at": "2026-12-01T01:14:59Z"
     },
     {
-      "number": 999,
-      "title": "Modularize Midgard into mg-sequencer, mg-node, and mg-challenger",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/999",
-      "updated_at": "2026-11-30T18:19:56Z"
+      "number": 870,
+      "title": "Public submit ingress redesign: 5,000 TPS per node",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/870",
+      "updated_at": "2026-11-30T13:29:10Z"
     },
     {
-      "number": 1009,
-      "title": "[T10] Cut over devnet, compose, midgard-node-tools, CI, and end-to-end verification to mg-sequencer + mg-node + mg-challenger",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1009",
-      "updated_at": "2026-11-30T18:19:40Z"
+      "number": 889,
+      "title": "Submit ingress P3 gate: 5,000 TPS with 20 % junk",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/889",
+      "updated_at": "2026-11-30T13:29:08Z"
     },
     {
-      "number": 1008,
-      "title": "[T9] Strip public read/explorer/evaluate surface off midgard-node and rename to mg-sequencer",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1008",
-      "updated_at": "2026-11-30T18:19:37Z"
+      "number": 884,
+      "title": "Submit ingress P2 gate: 5,000 TPS from 1,000+ source IPs",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/884",
+      "updated_at": "2026-11-30T13:29:07Z"
     },
     {
-      "number": 1007,
-      "title": "[T8] Migrate operator mempool gossip (/peer/txs & /peer/inventory) onto libp2p",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1007",
-      "updated_at": "2026-11-30T18:19:35Z"
+      "number": 877,
+      "title": "Submit ingress P1 gate: flat admission rate and measurement M1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/877",
+      "updated_at": "2026-11-30T13:29:05Z"
     },
     {
-      "number": 1006,
-      "title": "[T7] Add signed libp2p soft-confirmation feed from mg-sequencer to mg-node",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1006",
-      "updated_at": "2026-11-30T18:19:32Z"
+      "number": 82,
+      "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
+      "updated_at": "2026-11-21T23:25:06Z"
     },
     {
-      "number": 1005,
-      "title": "[T6] Migrate midgard-watcher onto @al-ft/midgard-replica and rename to mg-challenger",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1005",
-      "updated_at": "2026-11-30T18:19:30Z"
+      "number": 952,
+      "title": "Watcher-journey devnet: three gaps stop a fresh run outside a campaign",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/952",
+      "updated_at": "2026-11-16T22:51:33Z"
     },
     {
-      "number": 1004,
-      "title": "[T5] Build mg-node public HTTP RPC, local /tx/evaluate (+additionalUtxos), and multi-operator /submit router",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/1004",
-      "updated_at": "2026-11-30T18:19:27Z"
+      "number": 951,
+      "title": "contrib: a failed prerequisite build hides its own error output",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/951",
+      "updated_at": "2026-11-16T19:14:51Z"
     }
   ],
   "releases": [],
@@ -407,35 +407,35 @@
     },
     {
       "week": 1769904000,
-      "total": 46
+      "total": 45
     },
     {
       "week": 1770508800,
-      "total": 36
+      "total": 32
     },
     {
       "week": 1771113600,
-      "total": 14
+      "total": 10
     },
     {
       "week": 1771718400,
-      "total": 47
+      "total": 43
     },
     {
       "week": 1772323200,
-      "total": 26
+      "total": 13
     },
     {
       "week": 1772928000,
-      "total": 36
+      "total": 22
     },
     {
       "week": 1773532800,
-      "total": 29
+      "total": 24
     },
     {
       "week": 1774137600,
-      "total": 36
+      "total": 26
     },
     {
       "week": 1774742400,
@@ -443,7 +443,7 @@
     },
     {
       "week": 1775347200,
-      "total": 42
+      "total": 37
     },
     {
       "week": 1775952000,
@@ -451,7 +451,7 @@
     },
     {
       "week": 1776556800,
-      "total": 29
+      "total": 17
     },
     {
       "week": 1777161600,
@@ -463,35 +463,35 @@
     },
     {
       "week": 1778371200,
-      "total": 41
+      "total": 23
     },
     {
       "week": 1778976000,
-      "total": 12
+      "total": 7
     },
     {
       "week": 1779580800,
-      "total": 1
+      "total": 0
     },
     {
       "week": 1780185600,
-      "total": 26
-    },
-    {
-      "week": 1780790400,
-      "total": 32
-    },
-    {
-      "week": 1781395200,
       "total": 21
     },
     {
+      "week": 1780790400,
+      "total": 26
+    },
+    {
+      "week": 1781395200,
+      "total": 19
+    },
+    {
       "week": 1782000000,
-      "total": 10
+      "total": 6
     },
     {
       "week": 1782604800,
-      "total": 5
+      "total": 1
     },
     {
       "week": 1783209600,
@@ -507,7 +507,7 @@
     },
     {
       "week": 1785024000,
-      "total": 202
+      "total": 156
     },
     {
       "week": 1785628800,
@@ -539,19 +539,19 @@
     },
     {
       "week": 1789862400,
-      "total": 174
+      "total": 130
     },
     {
       "week": 1790467200,
-      "total": 210
+      "total": 196
     },
     {
       "week": 1791072000,
-      "total": 482
+      "total": 480
     },
     {
       "week": 1791676800,
-      "total": 272
+      "total": 270
     },
     {
       "week": 1792281600,
@@ -575,7 +575,7 @@
     },
     {
       "week": 1795305600,
-      "total": 225
+      "total": 181
     },
     {
       "week": 1795910400,
@@ -587,11 +587,11 @@
     },
     {
       "week": 1797120000,
-      "total": 70
+      "total": 72
     },
     {
       "week": 1797724800,
-      "total": 0
+      "total": 6
     }
   ]
 }
