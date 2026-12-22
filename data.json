@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-21T14:42:17.608Z",
+  "fetchedAt": "2026-12-22T13:44:56.250Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
@@ -16,6 +16,90 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "99a352ffefa328815dd8c0c21310790c3dbfeae8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/99a352ffefa328815dd8c0c21310790c3dbfeae8",
+      "message": "Publish each image in its own job and drop the watcher workflow\n\nOne package that refuses the push no longer stops the other three. The watcher\nworkflow had shrunk to one compose render, which joins the other stacks in the\nnode workflow.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T03:42:52Z"
+    },
+    {
+      "sha": "2c5c7c32bde2d23e4d8ccf927b9e4316253b09db",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2c5c7c32bde2d23e4d8ccf927b9e4316253b09db",
+      "message": "Page on a stalled chain and on a service that restarts in a loop\n\nMidgardCommitLag becomes critical: transactions wait and no block advances.\nMidgardServiceDown averages the scrapes of the last ten minutes, so a restart\nloop fires it and one short restart does not; its absent() clauses could never\nfire, because every target is static.\n\nThe tests now assert where each alert URL goes, that a refused parent hash\ndiffers, that final bodies stay with a full history, and that an order without\na verdict is not reported as pending. Two redundant refusal cases are gone.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T03:42:52Z"
+    },
+    {
+      "sha": "fda83f11b99b42ba7a1f1769a1a4b46bec26bb0f",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/fda83f11b99b42ba7a1f1769a1a4b46bec26bb0f",
+      "message": "Write out the image workflow's path lists\n\nThe CI status checker does not read YAML anchors, so it could not tell when this workflow runs.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T02:56:44Z"
+    },
+    {
+      "sha": "1030c8a407d375b4bd9b2763ade22b3f975f1113",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1030c8a407d375b4bd9b2763ade22b3f975f1113",
+      "message": "Judge each withdrawal order once and announce every dropped transaction\n\nWithdrawal orders are classified once, when they are first read, and the\nresult is one reservation set that admission, wallet views and mg-node\nshare. Admission no longer reclassifies per batch.\n\nA commit or rebase that drops accepted transactions now hands them to the\nsoft feed directly. The feed announces them after the last batch that can\nhold them, instead of rereading the last minute of refusals. Admission\nsends at most one refusal notice per second.\n\nmg-node starts and follows through one landed-sync path. It stays\nunready until it first catches up, and keeps serving the last valid state,\nmarked disputed, when L1 merges a block it refused.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T02:42:42Z"
+    },
+    {
+      "sha": "065cca524a9f4a85db90f5cf046d05dc234956bb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/065cca524a9f4a85db90f5cf046d05dc234956bb",
+      "message": "Build each public image once and page only on lasting faults\n\nEach public image compiled its packages twice. A shared source stage now\nfeeds one build, and the two workflows that rebuilt the same images on\nevery pull request no longer do.\n\nThe alert webhook and heartbeat URLs are optional. Without them the stack\nstarts, warns that nobody will be notified, and keeps alerts on the local\nAlertmanager page. A localhost webhook is accepted.\n\nA failed test transfer pages after two in a row, and a committee member\nthat returns from an outage gets time to sign before it does. The stack\nrestarts the test transfer when its code changes.\n\nTests that only matched Dockerfile text are gone.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T02:42:24Z"
+    },
+    {
+      "sha": "1a18ad780ca7d8cdbd12f09b333a8a8c536aa0e7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1a18ad780ca7d8cdbd12f09b333a8a8c536aa0e7",
+      "message": "Run monitoring, alert delivery and a test transfer in the public stack\n\nThe public stack ran no Prometheus, so its alert rules never fired and would\nhave reached nobody. mg-node and the DA members were not scraped, and no rule\nnoticed a service that had stopped.\n\nThe stack now runs Prometheus and Alertmanager on the loopback, sends every\nalert to a webhook, and keeps an external heartbeat service informed, so the\nloss of the whole host raises an alarm too. It refuses to start without both\nURLs. DA members serve /metrics, and new rules cover stopped services, mg-node\nand the DA members. With a seed file set, a transfer through the public ingress\nruns every five minutes and pages when two in a row fail to commit. The deploy\nguide has a step that proves an alert reaches a person.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T01:35:44Z"
+    },
+    {
+      "sha": "005444fcebc5f6892e102eeec356f34900c5d7cf",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/005444fcebc5f6892e102eeec356f34900c5d7cf",
+      "message": "Build the public profile by default and publish the public images\n\nThe network profile is compiled into each service, and a plain docker build\ngave the testing one, so a node built that way refused the public deployment.\nThe public target could not be built at all: the Dockerfiles did not copy\ntoolchain.json, and the input check parsed a TypeScript module as JSON.\n\nA build that names no target now gives the preprod-public image and stops with\na message when a release input is missing. The devnet and testing stacks name\nthe checkout-profile target. A new workflow builds all four images, checks the\ncompiled profile in each, and on a push to tx-validation or a v* tag publishes\nthose same images to GHCR by commit and lists their digests.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T01:35:38Z"
+    },
+    {
+      "sha": "2afa0b1ee898fe021ea8d94b1494621a62a30740",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2afa0b1ee898fe021ea8d94b1494621a62a30740",
+      "message": "Report refusals, disputes and old transactions truthfully in mg-node\n\nmg-node ignored a landed block that its replay refused, so it could serve old\ndata with /readyz green and nothing to say why. It answered not_found for a\ntransaction the operator had refused, and forgot a landed transaction after\n4,096 blocks, which on a busy chain comes before the block is final.\n\n- A refused block marks the node disputed: it keeps serving the last valid\n  state and stays ready, because every honest node refuses the same block, and\n  names the block and reason in /readyz and on each read. Any other lag behind\n  L1 fails /readyz after 10 minutes.\n- The operator signs each refusal into the soft feed, and /tx-status answers\n  rejected with the reason until a commit overrides it. One flush announces at\n  most 2,048, so a flood of refusals leaves the feed to accepted transactions.\n- A transaction's status is kept for twice the block maturity and never dropped\n  before its block is final. Its bytes are a separate table, dropped once\n  final, and GET /tx then answers 410. A not_found says how far back the\n  records go.\n- --metrics-listen serves readiness, lag, dispute and soft-feed gauges.\n\nThe projection schema is version 5: delete an existing mg-node data directory.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T01:35:37Z"
+    },
+    {
+      "sha": "d23cc0c1a3c47ee0b834386afdf620bcd35829cc",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d23cc0c1a3c47ee0b834386afdf620bcd35829cc",
+      "message": "Reserve an L2 output only for a withdrawal that would pay it out\n\nAdmission refused every spend of an output that a pending withdrawal order\nnamed, and wallet reads hid that output, without asking whether the order\ncould take it. L1 does not check who signed an order, so anyone could stop\nsomeone else's output from being spent by naming it.\n\nThe sequencer now judges the order against the output it names, with the\nclassifier the commit stage already uses, and refuses the spend only when the\nwithdrawal is valid. Wallet reads on the sequencer and mg-node use the same\nrule. The commit stage is unchanged and still decides.\n\nAdmission does one map lookup per input, and judges an order only when a\nbatch spends the output it names, once per output. Medians for a batch of\n2,000 transactions on Postgres: 0.049 to 0.007 ms with no pending orders,\n0.192 to 0.174 ms with 1,000 unrelated ones, and 0.157 to 0.767 ms with 1,000\norders that name spent inputs they do not own. The first batch to meet those\n1,000 orders pays 27.6 ms once.\n\nRefs #819",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-22T01:35:15Z"
+    },
+    {
+      "sha": "db3affcb69a6d783053987d251e0256b04355c76",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/db3affcb69a6d783053987d251e0256b04355c76",
+      "message": "Serve L2 reads from mg-node behind the public ingress\n\nThe public sequencer answers no read of L2 state, and the public stack\nran nothing that did, so a user of a public deployment could submit but\nnot see a balance or a transaction's status.\n\nThe stack now runs mg-node from MIDGARD_PUBLIC_READ_IMAGE, which the\nsigned release pins like the other role images. It holds no key and\npublishes no port. It listens on a Unix socket (--http-socket) that only\nit and the ingress mount. nginx sends it the read routes at 30 requests a\nsecond per address and /tx/evaluate at 2, because mg-node limits no\nclient itself. While it is down those routes answer 503 and submissions\ncarry on.\n\nAn attached second operator's stack runs no read node.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-21T23:06:14Z"
+    },
+    {
+      "sha": "f9f3c438525ae12efbcbd4188d943b748b788872",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f9f3c438525ae12efbcbd4188d943b748b788872",
+      "message": "Read an address at an older head without loading all its outputs\n\nGET /utxos with head=merged or head=final loaded every live output of the\naddress and replayed every undo record above that head, whatever the page\nsize. One request could hold the node for as long as the address was\nlarge.\n\nA spent output now stays in live_utxos, marked with the block that spent\nit, until that block is final. A read at an older head is an indexed page\nlike a read at the tip, and a rollback clears the mark. On 10 blocks of\n4,000 transactions a head=final read goes from 30.6 ms to 0.19 ms;\nfinalizing those blocks goes from 27 ms to 128 ms.\n\nThe projection schema is version 4. A node refuses an older data\ndirectory and says to delete it: it rebuilds from L1 and its peers. The\nupgrade from version 1 goes with it.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-21T23:06:05Z"
+    },
+    {
+      "sha": "ac8a7a9e2f5b7cf8e8d6d3c05ed1c2bd56d6cc80",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ac8a7a9e2f5b7cf8e8d6d3c05ed1c2bd56d6cc80",
+      "message": "Raise the DA challenge fee caps above the ledger minimum fee\n\nThe responder, the watcher and the operator CLI pay exactly the\nconfigured cap on each availability-challenge step. A cap below the\nledger's minimum fee therefore makes that step impossible. The shipped\ncaps were below it for opening a challenge, for publishing and settling\nan answer on a large block, and for the timeout.\n\nMeasured minimum fees at the largest shape are 1.39 ADA to open, 1.10 to\npublish, 0.73 to settle and 1.45 to time out. The caps are now 1.6, 1.2,\n0.9 and 2 ADA, and closing goes from 1 to 1.2 ADA. A test builds each\nstep with the shipped values and compares the cap with the minimum fee.\n\nThe challenger bond has to cover what an answer can cost, so the\nrehearsal bond goes from 2,500 to 7,500 ADA and the two watcher wallets\nin the stack examples need 8,115 and 7,540 ADA. The public bond stays at\n10,000 ADA.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-21T23:06:01Z"
+    },
     {
       "sha": "096f7745adef736ef1e9de11dfe3e2925735660e",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/096f7745adef736ef1e9de11dfe3e2925735660e",
@@ -36,90 +120,6 @@
       "message": "Keep each Nix dependency hash with a record of its inputs\n\nThe flake pins two fetches by hash: the workspace's pnpm store and the\nnode transport's Go modules. A stale hash failed Nix CI only. A local\nbuild reuses what it already built under the old hash and never\nrecomputes it, and no check covered demo/flake.nix.\n\nBoth hashes move to demo/nix/fixed-output-hashes.json, each with a record\nof what it was taken from: the lockfile, the patches or the imported Go\npackages, the Node, pnpm or Go pin, and the flake files.\n\nscripts/release/nix-hashes.mjs compares the records with the tree. It\nneeds no Nix, runs before a push and in Repo Tools CI, and names the input\nthat changed. With --write it asks Nix for each stale hash, rebuilding an\noutput that is already built so that the cached one cannot answer. A\ncontributor without Nix records the hash Nix CI printed with --hash.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-20T16:43:58Z"
-    },
-    {
-      "sha": "3d18e3ac96e8fbcc69a7db6d9a49704629dbf433",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3d18e3ac96e8fbcc69a7db6d9a49704629dbf433",
-      "message": "Lint the whole workspace on a push whose reach is not its files\n\nA full pre-push run linted nothing: the whole-workspace lint was not a\npre-push check, and the touched-file lint plans no step on a full run. A\nfull run is chosen when a change's reach cannot be bounded, a lockfile or\ntoolchain change, which is when a file the push does not touch can start\nto fail. The @types/node 24 bump did that to one file, and only CI saw it.\n\nThe two lint checks are one now. On a push it lints the touched TypeScript\nwhen the change is bounded, and the whole workspace on a full run or when\nthe push changes what lint reads for every file: the ESLint configuration,\nthe workspace's rules and baseline, or a tsconfig. Outside a push it is the\nCI step, as before.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-20T16:43:57Z"
-    },
-    {
-      "sha": "1952ed9773f733c102883cdaeb9a503ca69f7753",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1952ed9773f733c102883cdaeb9a503ca69f7753",
-      "message": "Name the files a --changed test run selected\n\nThe summary of a --changed run gave only a count, so it could not answer\nwhether a given test had run. It lists the selected files now, the first\n30 of them; the receipt keeps the whole list.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-20T16:43:47Z"
-    },
-    {
-      "sha": "5fb73511a2857780663a2221bad94011849bbee2",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5fb73511a2857780663a2221bad94011849bbee2",
-      "message": "Take over the lease of a run that was killed\n\nA gate or build stopped by a kill left its leases behind, and so did the\nruns it had started. The next run waited 30 minutes on each and then\nfailed with \"resource busy\", although `resources list` already showed the\nlease as abandoned. One of those leases, memory-heavy-build, is shared by\nevery checkout on the machine.\n\nA waiter now takes over a lease once its owner is abandoned, under the\ntest `resources reclaim` already applies: a complete record of an owner\nthat is gone, with no managed process group left. It says so on stderr. A\nhalf-written record, a live owner and an owner it cannot observe are\nwaited for as before.\n\nA waiter that times out names the owner's pid, the time it took the lease\nand its state.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-20T16:43:47Z"
-    },
-    {
-      "sha": "8f89d0d044de470821ae0b6c2518fb40c75b0dd7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8f89d0d044de470821ae0b6c2518fb40c75b0dd7",
-      "message": "Drop a sequencer test of a start hook that never ends\n\nThe retained-payload server's start hook now runs to its end once begun,\nso that a node stopped mid-way still closes what the hook started. One\nolder test interrupted a hook that never ends and expected the stop hook\nto run; under the new rule that hook cannot be stopped, and the test hung\nuntil its 7-minute limit.\n\nIts first half, a hook that throws, stays. The stop-mid-hook case is\ncovered by \"finishes a start hook the node stopped mid-way and closes\nwhat it started\".",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-19T00:16:52Z"
-    },
-    {
-      "sha": "67eed06bb98f33c2f0eddc181f749af78eff928a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/67eed06bb98f33c2f0eddc181f749af78eff928a",
-      "message": "Reject a stress-corpus worker failure with an Error\n\nNode 24's types declare a worker's error event as any value, since a\nworker can throw one that is not an Error. The corpus generator passed it\nstraight to reject, which the workspace lint refuses. It now wraps a\nnon-Error as the block-replay worker pool does.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-19T00:16:52Z"
-    },
-    {
-      "sha": "f50b64a633c9e01ea4e4136ca2e6c22488cf1224",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f50b64a633c9e01ea4e4136ca2e6c22488cf1224",
-      "message": "Pin the pnpm store hash the pinned Node produces\n\nNix CI failed on a hash mismatch in the workspace's pnpm store. The hash\nwas taken while pnpm still ran on nixpkgs' own Node, and was not taken\nagain after the same commit moved pnpm onto the pinned Node 24. The two\nstores hold the same 19,761 files and the same index rows; they differ in\ntwo bytes, the version of SQLite stamped into the index's header (3.53.3\nthen, 3.51.2 under Node 24.22.3). The old store stayed in the local Nix\nstore, so local builds reused it and never recomputed the hash.\n\nThe new hash is the one CI printed and a local rebuild reproduces.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T23:15:51Z"
-    },
-    {
-      "sha": "ce8eac176535b3e5b0d17dc4a87a21d597a94f6e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ce8eac176535b3e5b0d17dc4a87a21d597a94f6e",
-      "message": "Pass a devnet fault removed before the honest node reported it\n\nA devnet drill failed with \"Our node never reported landed_block_invalid\"\nalthough the watcher had proven and removed the fault: the removal landed\nabout two seconds after the fault, before the honest node's hold could be\nsampled. That node has no turn in the adversary's shift, so there is no\nrefusal to observe. When the removal is checked to appoint the honest\noperator, the hold is now recorded if seen and no longer required. A\nPreprod drill, where the honest node's shift starts on the fault, still\nrequires it.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:54:37Z"
-    },
-    {
-      "sha": "cae06b8e374e8a18bba7b24a334c22352b5a4aad",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/cae06b8e374e8a18bba7b24a334c22352b5a4aad",
-      "message": "Test mg-node's soft-feed rule where the CLI applies it\n\nThe default test set the runtime's own parameter, which the CLI never\nleaves unset. The rule the CLI applies (on unless --no-soft-feed or a\nconfig's softFeed: false) is now one function with its three cases\ntested, and the remaining runtime test is named for what it covers.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:52Z"
-    },
-    {
-      "sha": "084ddd652dc86e962d95e35def6ee93afd3113ee",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/084ddd652dc86e962d95e35def6ee93afd3113ee",
-      "message": "Align two store-wipe mentions with the rewritten rule\n\nThe devnet skill still said a partial wipe means a redeploy, and the\noperator overview named two of a node's stores where the procedure lists\nthem all.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:44Z"
-    },
-    {
-      "sha": "a66e58a11c2a21334e734931e63be201c85c99fe",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a66e58a11c2a21334e734931e63be201c85c99fe",
-      "message": "Plan no touched-file lint on a full run\n\nA full run lints the whole workspace under demo-lint; the touched-file\ncheck planned an empty step list there and was reported as run.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:44Z"
-    },
-    {
-      "sha": "9eb662905c73799ed8acf26ca3746af4216efb2e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9eb662905c73799ed8acf26ca3746af4216efb2e",
-      "message": "Start the test Postgres with binaries of its data directory's major\n\nThe script took the first PostgreSQL it found, so a data directory\ninitialised by 17 failed to start under a 15 that sorted first in the Nix\nstore. It now takes the first candidate whose major matches the data\ndirectory, and names both versions when none does.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:44Z"
-    },
-    {
-      "sha": "5e972b134ff32c6fe603f2122e056ac1f912b2f8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5e972b134ff32c6fe603f2122e056ac1f912b2f8",
-      "message": "State Node 24 in the remaining contributor and package docs\n\nThe root README, the local-dev page and the acceptance reference still\nasked for Node 22.16, and three package READMEs and the release doc gave\n22.x floors that the packages' engines field no longer accepts.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-18T20:46:44Z"
     }
   ],
   "contributors": [
@@ -407,35 +407,35 @@
     },
     {
       "week": 1769904000,
-      "total": 45
+      "total": 46
     },
     {
       "week": 1770508800,
-      "total": 32
+      "total": 36
     },
     {
       "week": 1771113600,
-      "total": 10
-    },
-    {
-      "week": 1771718400,
-      "total": 43
-    },
-    {
-      "week": 1772323200,
       "total": 13
     },
     {
+      "week": 1771718400,
+      "total": 45
+    },
+    {
+      "week": 1772323200,
+      "total": 25
+    },
+    {
       "week": 1772928000,
-      "total": 22
+      "total": 36
     },
     {
       "week": 1773532800,
-      "total": 24
+      "total": 29
     },
     {
       "week": 1774137600,
-      "total": 26
+      "total": 36
     },
     {
       "week": 1774742400,
@@ -443,31 +443,31 @@
     },
     {
       "week": 1775347200,
-      "total": 37
+      "total": 42
     },
     {
       "week": 1775952000,
-      "total": 32
+      "total": 28
     },
     {
       "week": 1776556800,
-      "total": 17
+      "total": 28
     },
     {
       "week": 1777161600,
-      "total": 26
+      "total": 10
     },
     {
       "week": 1777766400,
-      "total": 33
+      "total": 19
     },
     {
       "week": 1778371200,
-      "total": 23
+      "total": 40
     },
     {
       "week": 1778976000,
-      "total": 7
+      "total": 11
     },
     {
       "week": 1779580800,
@@ -475,23 +475,23 @@
     },
     {
       "week": 1780185600,
-      "total": 21
+      "total": 25
     },
     {
       "week": 1780790400,
-      "total": 26
+      "total": 18
     },
     {
       "week": 1781395200,
-      "total": 19
+      "total": 20
     },
     {
       "week": 1782000000,
-      "total": 6
+      "total": 10
     },
     {
       "week": 1782604800,
-      "total": 1
+      "total": 5
     },
     {
       "week": 1783209600,
@@ -499,15 +499,15 @@
     },
     {
       "week": 1783814400,
-      "total": 11
+      "total": 10
     },
     {
       "week": 1784419200,
-      "total": 47
+      "total": 44
     },
     {
       "week": 1785024000,
-      "total": 156
+      "total": 195
     },
     {
       "week": 1785628800,
@@ -539,19 +539,19 @@
     },
     {
       "week": 1789862400,
-      "total": 130
+      "total": 174
     },
     {
       "week": 1790467200,
-      "total": 196
+      "total": 210
     },
     {
       "week": 1791072000,
-      "total": 480
+      "total": 475
     },
     {
       "week": 1791676800,
-      "total": 270
+      "total": 69
     },
     {
       "week": 1792281600,
@@ -571,11 +571,11 @@
     },
     {
       "week": 1794700800,
-      "total": 227
+      "total": 132
     },
     {
       "week": 1795305600,
-      "total": 181
+      "total": 220
     },
     {
       "week": 1795910400,
@@ -591,7 +591,7 @@
     },
     {
       "week": 1797724800,
-      "total": 6
+      "total": 18
     }
   ]
 }
