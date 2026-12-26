@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-25T13:23:50.378Z",
+  "fetchedAt": "2026-12-26T12:42:34.008Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 118
+    "open_issues_count": 119
   },
   "languages": {
     "Aiken": 359544,
@@ -17,11 +17,53 @@
   },
   "commits": [
     {
+      "sha": "75ec421b9cdd8717c2c3f5f3c850a6839416f1a5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/75ec421b9cdd8717c2c3f5f3c850a6839416f1a5",
+      "message": "Fix worker-probe module boundary, unknown script item_kind phase checks, and review-surface timeout",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-26T04:23:02Z"
+    },
+    {
+      "sha": "ca1aa5a8d3ea627e3417414fe2417c9448be7f19",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ca1aa5a8d3ea627e3417414fe2417c9448be7f19",
+      "message": "Fix script evaluation and wallet references in transaction chains\n\nA read node cannot resolve a child’s unsubmitted parent during automatic\nscript evaluation. Pass the local spend inputs and references selected\nfor each draft to the existing evaluator. Keep ordinary evaluation on\nbinary CBOR.\n\nExclude references from coin selection while retaining them in the\nwallet for the next transaction. Reuse selected inputs and derive the\noutputs once when chaining.\n\nExercise the builder through the HTTP evaluator and document how to\nbuild, fund and submit a chain in order.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-26T04:10:05Z"
+    },
+    {
+      "sha": "b9feb7901b6d700ac5557e2f9c055b62e976d8e2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b9feb7901b6d700ac5557e2f9c055b62e976d8e2",
+      "message": "Let a watcher started late check every open block\n\nA watcher first started more than a security window after launch stopped at\nthe first block and checked nothing after it. To classify a block it resolved\nevery input of each transaction in the block's history, operators' own fee\ncoins included, and only the node's recent ledger still held those. Its\nstatus named the empty wallet and not the refused read.\n\nThe L1 follower now copies each stored output that a history transaction\nspends or reads while it applies the block, when that output is still stored.\nA raw transaction may leave an input unresolved; snapshot admission proves by\nvalue balance that no such input held the unit whose history it serves, and\nrefuses the snapshot otherwise. The resolver that queried the node's ledger,\nits backoff and its counters are gone.\n\nOutputs are cut from their transaction's exact bytes and decoded one at a\ntime, and only an output holding a queue or hub-oracle token is decoded while\na block is applied.\n\nA refused read is named on readiness until the header's next attempt no\nlonger meets it, and raises MidgardWatcherChecksStopped. The reboot section of\nthe public deployment guide starts every service a shutdown can leave down.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-25T17:14:27Z"
+    },
+    {
+      "sha": "45f7708d68ce8a2503761eb26b5c8bffba86207f",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/45f7708d68ce8a2503761eb26b5c8bffba86207f",
+      "message": "Merge pull request #1014 from Anastasia-Labs/watcher-flat-recheck\n\nKeep the watcher's healthy findings across Cardano rollbacks",
+      "authorName": "colll78",
+      "authorDate": "2026-12-25T15:51:16Z"
+    },
+    {
       "sha": "b24006b6e58ae28e0893ad613c3d8cad31361e7f",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b24006b6e58ae28e0893ad613c3d8cad31361e7f",
       "message": "Polish fault-proof workflows, adversarial fuzzer, and Plutarch pre-push hygiene",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-25T05:35:26Z"
+    },
+    {
+      "sha": "597836139d82ac0268b7eeeb67befcd5f33f26d8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/597836139d82ac0268b7eeeb67befcd5f33f26d8",
+      "message": "Keep a merged header's finding and trim the watcher's rollback reuse\n\nA merge at the tip dropped the header's finding, so a rollback of the merge\nreturned a matured header that was then recorded and warned as unverified.\nThe findings of the 64 headers that left the queue last are now kept.\n\nA recovery pass that stopped before the end of the queue went on to\nreconcile the same view, which walked past the unconfirmed payload it had\nstopped at. It now ends the pass, as a partial reconciliation does.\n\nA pass that a rewind interrupts names its failure again: the next pass\nfollows at once and clears it, so the special case is gone. An event window\nno longer checks the block's event counts or hashes an event's opening. A\nhealthy verdict already fixes the first and the commitment the second.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-25T05:00:35Z"
+    },
+    {
+      "sha": "fd90ec31856742773db33c1e88e0d8f59398b4d9",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/fd90ec31856742773db33c1e88e0d8f59398b4d9",
+      "message": "Keep the watcher's healthy findings across Cardano rollbacks\n\nAny Cardano rollback made the watcher forget every healthy finding and\nclassify the whole queue again, one block per pass. Each pass also\nreclassified every block that carries user events. The cost of a one-block\nrollback grew with the number of unsettled blocks, and the watcher's L1 view\nwent stale while it caught up.\n\nA healthy finding is now bound to what it depends on: the header's L1\ninclusion, the hub's event policies and the content of the events due in its\ninterval. It is reused while those match, for blocks with user events too,\nand dropped when the header leaves the queue. A rollback still revokes every\nproof permit, and a header with a conflicting journaled fault is still\nclassified on every pass.\n\nA pass extends the verified prefix for ten seconds instead of one block. One\nthat made progress stops at a header whose payload is unconfirmed, because\ngoing past it replayed the ledger of the whole gap at once.\n\nA matured header keeps the finding it had before a rollback, so it is no\nlonger recorded as unverified. A pass that fails because a rewind cut off its\nreads is logged and no longer reported as failed readiness.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-25T03:30:50Z"
     },
     {
       "sha": "2d540a5649a86877015e2293d5c263c28212fef8",
@@ -78,48 +120,6 @@
       "message": "Consolidate repository license to BSL-1.1",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-24T19:12:08Z"
-    },
-    {
-      "sha": "40806d420570bc1e2aac41ec86c75e2cbd450c0e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/40806d420570bc1e2aac41ec86c75e2cbd450c0e",
-      "message": "Merge pull request #1013 from Anastasia-Labs/deploy/friends-family-preprod\n\nRun the public Preprod network with a website, a wallet and an explorer",
-      "authorName": "colll78",
-      "authorDate": "2026-12-24T04:41:11Z"
-    },
-    {
-      "sha": "f2021c4da10a3a446e623141eb8856b93aa3662e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f2021c4da10a3a446e623141eb8856b93aa3662e",
-      "message": "List accepted payments by address and page moves across a landing\n\n/txs?address= listed a payment only once a block held it, while /utxos counted\nit as soon as it was accepted, so a recipient's balance moved with nothing to\nexplain it. It now lists accepted transactions that pay the address first. The\nread node writes one more row for each address an accepted transaction pays,\nabout 10 microseconds a transaction; the sequencer does nothing more.\n\n/deposits and /withdrawals skipped events when a block took them between two\npages, because a taken event moves above the reader's cursor. The cursor now\nsays whether its event was still waiting, and the landed list starts from the\ntop after such a cursor, as /txs already does.\n\nAn address's waiting events are read through the index made for them, which\nSQLite did not choose by itself.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T01:21:07Z"
-    },
-    {
-      "sha": "e8ecf87882422c6dca1ca37f33aa518977e3ffd9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e8ecf87882422c6dca1ca37f33aa518977e3ffd9",
-      "message": "Show the send fee on the website and simplify its ingress wiring\n\nThe start page now says what a plain send costs, from the node's own fee\nrates, and looks for new transactions every two seconds instead of eight, so\na send shows there about as fast as the network accepts it.\n\nThe public stack builds the ingress's upstreams, sockets and start list in\none place rather than testing for the read node and the website three times\neach. The website takes no uploads, so its own too-large answer is gone.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T01:14:03Z"
-    },
-    {
-      "sha": "ee07f04fe1d82b1817046ba0b17f7a6157f666bc",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ee07f04fe1d82b1817046ba0b17f7a6157f666bc",
-      "message": "Read an image's profile without a direct midgard-core dependency\n\nThe website reaches midgard-core through the user CLI since it lost its faucet,\nso the public image check could not import it from the image's root. The check\nnow looks from pnpm's own directory, which sees every package in the image.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T00:16:01Z"
-    },
-    {
-      "sha": "0fecca80a42f5dab04014d956e5f414f8a22520f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0fecca80a42f5dab04014d956e5f414f8a22520f",
-      "message": "Record the lockfile the pnpm store hash was taken from\n\nDropping the website's unused dependencies changed the lockfile. Nix took the\nhash again and it is the same: every package is still in the store.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-23T23:49:45Z"
-    },
-    {
-      "sha": "0e33bc2cb8e1b4407bd9f6c7f3ded415f29c94f8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0e33bc2cb8e1b4407bd9f6c7f3ded415f29c94f8",
-      "message": "Send visitors to Cardano's Preprod faucet\n\nThe website ran a faucet of its own: a funded wallet whose seed sat on the\nserver, a payment ledger, and a rate limit of its own in the ingress. Cardano\nalready runs a Preprod faucet, so the Faucet links now open that one.\n\nWhat goes with it: the page and its API, `public.site.faucetSeedFile`, the\nsite's writable volume, the client address the ingress passed to the site, and\ntwo user CLI exports only the faucet used. The website now holds no key and\nonly answers reads.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-23T23:38:30Z"
     }
   ],
   "contributors": [
@@ -369,12 +369,6 @@
       "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
       "updated_at": "2026-11-21T23:25:06Z"
-    },
-    {
-      "number": 952,
-      "title": "Watcher-journey devnet: three gaps stop a fresh run outside a campaign",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/952",
-      "updated_at": "2026-11-16T22:51:33Z"
     }
   ],
   "releases": [],
@@ -457,11 +451,11 @@
     },
     {
       "week": 1778371200,
-      "total": 41
+      "total": 23
     },
     {
       "week": 1778976000,
-      "total": 12
+      "total": 10
     },
     {
       "week": 1779580800,
@@ -585,7 +579,7 @@
     },
     {
       "week": 1797724800,
-      "total": 90
+      "total": 96
     }
   ]
 }
