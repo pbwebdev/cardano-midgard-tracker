@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-26T12:42:34.008Z",
+  "fetchedAt": "2026-12-27T12:54:15.577Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "75ec421b9cdd8717c2c3f5f3c850a6839416f1a5",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/75ec421b9cdd8717c2c3f5f3c850a6839416f1a5",
-      "message": "Fix worker-probe module boundary, unknown script item_kind phase checks, and review-surface timeout",
+      "sha": "f2092e526d065c74af11d7382bf28846d37c92a5",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f2092e526d065c74af11d7382bf28846d37c92a5",
+      "message": "Give a fraud drill's own transfer a different output from its forced order\n\nOn an attached stack our node commits the drill's transfer once the fault is\nremoved. When the ledger owner held one output, the family's forced order or\nwithdrawal and that transfer both needed it: the node executed the order\nfirst, and the transfer never landed.\n\nThe transfer now leaves the output the family's forced order spends, and the\nfunding check before each family tops the owner up until outputs besides that\none pay for the transfer. An output holding an L2 token no longer counts as\nfundable, since a withdrawal names none.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T04:23:02Z"
+      "authorDate": "2026-12-27T06:34:52Z"
     },
     {
-      "sha": "ca1aa5a8d3ea627e3417414fe2417c9448be7f19",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ca1aa5a8d3ea627e3417414fe2417c9448be7f19",
-      "message": "Fix script evaluation and wallet references in transaction chains\n\nA read node cannot resolve a child’s unsubmitted parent during automatic\nscript evaluation. Pass the local spend inputs and references selected\nfor each draft to the existing evaluator. Keep ordinary evaluation on\nbinary CBOR.\n\nExclude references from coin selection while retaining them in the\nwallet for the next transaction. Reuse selected inputs and derive the\noutputs once when chaining.\n\nExercise the builder through the HTTP evaluator and document how to\nbuild, fund and submit a chain in order.",
+      "sha": "f4f3259e1ff2966ab328606411f62a237aa81e05",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f4f3259e1ff2966ab328606411f62a237aa81e05",
+      "message": "Build the transition trace's blocks on the stack node's fee schedule\n\nOn an attached stack the trace published its blocks with the fixture's zero\nfee schedule. The drill prices its transfer by the header it builds on, so it\npaid less than our node accepts. The trace now reads the node's fee schedule\nand commits it in each of its blocks.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T04:10:05Z"
+      "authorDate": "2026-12-27T06:34:50Z"
     },
     {
-      "sha": "b9feb7901b6d700ac5557e2f9c055b62e976d8e2",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b9feb7901b6d700ac5557e2f9c055b62e976d8e2",
-      "message": "Let a watcher started late check every open block\n\nA watcher first started more than a security window after launch stopped at\nthe first block and checked nothing after it. To classify a block it resolved\nevery input of each transaction in the block's history, operators' own fee\ncoins included, and only the node's recent ledger still held those. Its\nstatus named the empty wallet and not the refused read.\n\nThe L1 follower now copies each stored output that a history transaction\nspends or reads while it applies the block, when that output is still stored.\nA raw transaction may leave an input unresolved; snapshot admission proves by\nvalue balance that no such input held the unit whose history it serves, and\nrefuses the snapshot otherwise. The resolver that queried the node's ledger,\nits backoff and its counters are gone.\n\nOutputs are cut from their transaction's exact bytes and decoded one at a\ntime, and only an output holding a queue or hub-oracle token is decoded while\na block is applied.\n\nA refused read is named on readiness until the header's next attempt no\nlonger meets it, and raises MidgardWatcherChecksStopped. The reboot section of\nthe public deployment guide starts every service a shutdown can leave down.",
+      "sha": "882b5c657d7a17db4db8ecf166a67de489dee4a8",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/882b5c657d7a17db4db8ecf166a67de489dee4a8",
+      "message": "Judge another operator's block by its own fee schedule\n\nA node replaying another operator's block refused it unless the header's\nmin_fee_a and min_fee_b equalled its own configuration. L1 only bounds those\ntwo fields, and the watcher and mg-node already judge a block by the schedule\nits header commits. Operators with different fee settings therefore could not\nfollow each other's blocks, and the refusing node stayed unready.\n\nThe import now replays a block's transactions under the header's schedule and\nno longer takes one from the caller. A node still prices the payments it\naccepts, and the blocks it builds, by its own configuration.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-25T17:14:27Z"
+      "authorDate": "2026-12-27T06:34:49Z"
     },
     {
-      "sha": "45f7708d68ce8a2503761eb26b5c8bffba86207f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/45f7708d68ce8a2503761eb26b5c8bffba86207f",
-      "message": "Merge pull request #1014 from Anastasia-Labs/watcher-flat-recheck\n\nKeep the watcher's healthy findings across Cardano rollbacks",
+      "sha": "9a428be30a7adcd5fb6063de5feb0dffbb58e21d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9a428be30a7adcd5fb6063de5feb0dffbb58e21d",
+      "message": "Reuse Lucid fixtures and share submit batch test setup\n\nBuild on the existing wallet, UTxO and provider fixtures. Centralize coalescer cleanup and upstream replies while keeping batching limits explicit in each case.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-26T23:47:55Z"
+    },
+    {
+      "sha": "070620ba1477826cfaba10e42c1ee546ce2882e4",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/070620ba1477826cfaba10e42c1ee546ce2882e4",
+      "message": "Merge pull request #1017 from Anastasia-Labs/commit-lag-alert\n\nTime commit lag from when work began to wait",
       "authorName": "colll78",
-      "authorDate": "2026-12-25T15:51:16Z"
+      "authorDate": "2026-12-26T18:15:28Z"
     },
     {
-      "sha": "b24006b6e58ae28e0893ad613c3d8cad31361e7f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b24006b6e58ae28e0893ad613c3d8cad31361e7f",
-      "message": "Polish fault-proof workflows, adversarial fuzzer, and Plutarch pre-push hygiene",
+      "sha": "9e63cec3549c67bfe74ff3ff14fd8e61af681bde",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9e63cec3549c67bfe74ff3ff14fd8e61af681bde",
+      "message": "Share evaluation limits between Lucid and the HTTP server\n\nThe builder chooses whether to include local outputs using the same\nlimits enforced by the node. Share those bounds and the transaction\nmedia type in a dependency-free entry point so HTTP clients can use\nthem without importing the batch compression code.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-25T05:35:26Z"
+      "authorDate": "2026-12-26T17:37:48Z"
     },
     {
-      "sha": "597836139d82ac0268b7eeeb67befcd5f33f26d8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/597836139d82ac0268b7eeeb67befcd5f33f26d8",
-      "message": "Keep a merged header's finding and trim the watcher's rollback reuse\n\nA merge at the tip dropped the header's finding, so a rollback of the merge\nreturned a matured header that was then recorded and warned as unverified.\nThe findings of the 64 headers that left the queue last are now kept.\n\nA recovery pass that stopped before the end of the queue went on to\nreconcile the same view, which walked past the unconfirmed payload it had\nstopped at. It now ends the pass, as a partial reconciliation does.\n\nA pass that a rewind interrupts names its failure again: the next pass\nfollows at once and clears it, so the special case is gone. An event window\nno longer checks the block's event counts or hashes an event's opening. A\nhealthy verdict already fixes the first and the commitment the second.",
+      "sha": "9585105633c193fbfc6ca4ac0c94261443b767c2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9585105633c193fbfc6ca4ac0c94261443b767c2",
+      "message": "Enforce ordered submission limits on the encoded batch\n\nThe coalescer pads its reservation to keep batches within the wire\nlimit. A chain can fit on the wire even if its reservation is over budget.\nEncode those groups separately so the codec decides their size without\nsplitting them or flushing unrelated pending submissions.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-25T05:00:35Z"
+      "authorDate": "2026-12-26T17:37:46Z"
     },
     {
-      "sha": "fd90ec31856742773db33c1e88e0d8f59398b4d9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/fd90ec31856742773db33c1e88e0d8f59398b4d9",
-      "message": "Keep the watcher's healthy findings across Cardano rollbacks\n\nAny Cardano rollback made the watcher forget every healthy finding and\nclassify the whole queue again, one block per pass. Each pass also\nreclassified every block that carries user events. The cost of a one-block\nrollback grew with the number of unsettled blocks, and the watcher's L1 view\nwent stale while it caught up.\n\nA healthy finding is now bound to what it depends on: the header's L1\ninclusion, the hub's event policies and the content of the events due in its\ninterval. It is reused while those match, for blocks with user events too,\nand dropped when the header leaves the queue. A rollback still revokes every\nproof permit, and a header with a conflicting journaled fault is still\nclassified on every pass.\n\nA pass extends the verified prefix for ten seconds instead of one block. One\nthat made progress stops at a header whose payload is unconfirmed, because\ngoing past it replayed the ledger of the whole gap at once.\n\nA matured header keeps the finding it had before a rollback, so it is no\nlonger recorded as unverified. A pass that fails because a rewind cut off its\nreads is logged and no longer reported as failed readiness.",
+      "sha": "54af102eda9e50f1631a700e5a0999a709f9ec87",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/54af102eda9e50f1631a700e5a0999a709f9ec87",
+      "message": "Reject duplicate provider outputs before balancing a chain\n\nA custom provider can return the same coin twice. Normalize every wallet\nsource at the same boundary so the builder cannot fund a payment twice\nwith one input. Validate consecutive copies of an address only once.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-25T03:30:50Z"
+      "authorDate": "2026-12-26T17:37:46Z"
     },
     {
-      "sha": "2d540a5649a86877015e2293d5c263c28212fef8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2d540a5649a86877015e2293d5c263c28212fef8",
-      "message": "Upgrade adversarial fuzzer with differential oracle, scale, 49-arm Dir B, multi-block, restart, and CEK disputes\n\nExpand the cross-stack adversarial fuzzer in demo/mg-challenger/tests/adversarial-fuzz/\ninto a comprehensive soundness and completability suite covering every gap against a\nmalicious block producer:\n- Independent honest L2 block validity oracle (zero mg-challenger or midgard-fault-proofs\n  detector imports) paired with an unconstrained combinatorial 1-4-stack mutator across 39\n  orthogonal CBOR, tx-semantic, and block/trace/event fault mutators plus benign shifts.\n- Adversarial-scale suite exercising real Tier-2 (RawUtxo ~14.8 KB) and Tier-3\n  (Certified 18.5-24 KB) field carriage, multi-chunk transition-trace proofs, 100-16,896\n  asset fan-out, 30-witness / 20x2-input fan-out, 135-150 node multi-chunk native scripts,\n  and 52-68 UTxO deep MPF multi-event blocks under strict Van Rossem enforcement.\n- Exhaustive all-49-variant RejectionReason Direction B matrix and all-vs-all attack suite\n  (OOB/negative/wrong-kind coordinates, wrong-phase masking, same-phase wrong-coordinate\n  spoofing, and cross-field non-canonical CBOR bait).\n- Multi-block chains (3-4 blocks) with live cross-block createReplayedLedger replay,\n  non-tail descendant peeling, daHashPreimage watcher fail-closed verification, and\n  mid-proof challenger crash/restart recovery asserting zero duplicate submissions.\n- Interactive Phase-9 Plutus V3 CEK validationTraceDispute (00000006) suite under the\n  interactive-emulator profile covering honest Plutus V3, undefended conviction, defended\n  CEK Compute & Machine bisection + full Plutarch one-step resolution, budget exhaustion,\n  builtin failure, and mid-dispute restart.\n\nFix two systemic production bugs in @al-ft/midgard-fault-proofs surfaced by the upgraded\nfuzzer and variant analysis:\n- Supply witnessSetCompactCbor for Tier-3 field_preimage_certificate certification across\n  10 families that previously omitted it (networkId, doubleSpend, minAda,\n  nativeScriptInvalid, inputNoIdx, inputSetUniqueness, missingSignature accepted path,\n  referenceInputNoIdx, withdrawnInput, withdrawnReferenceInput).\n- Switch step_01/step_02 proof-chunk resolution from resolvePublishedProofChunks to\n  resolveDirectFirstProofChunks in canonicalDecodability, minAda, nativeScriptInvalid,\n  and nativeScriptDecoding so multi-tx blocks do not stall under direct-first carriage.",
+      "sha": "44f8a37acd73baa587620011b1f9c1e322000e46",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/44f8a37acd73baa587620011b1f9c1e322000e46",
+      "message": "Reserve submit capacity only for explicitly ordered batches\n\nIndependent requests just over half the batch limit nearly doubled\nupstream calls when every group stayed together. Let clients request\nordered forwarding for chains. Reject groups that cannot fit before\ndispatch and keep the existing packing policy for all other traffic.\n\nResolve each client batch with one promise and return results by index\neven when upstream requests finish out of order.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-25T01:44:40Z"
+      "authorDate": "2026-12-26T17:07:41Z"
     },
     {
-      "sha": "2159ee2fd2a182ce5650fbc526777de47afcf52c",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2159ee2fd2a182ce5650fbc526777de47afcf52c",
-      "message": "Add cross-stack adversarial fuzzer and fix off-chain prover workflow bugs\n\nAdd a production cross-stack adversarial fuzzing suite in mg-challenger\n(demo/mg-challenger/tests/adversarial-fuzz/) that executes the real\nwatcher fault-proof application against the compiled Plutarch V3\nblueprint, published reference scripts, and a PV11 Lucid Emulator with\nVan Rossem (16,384 B / 16.5M MEM / 10B CPU) enforcement across all 51\ninstalled single-party fault-proof families (Direction A, Direction B,\nblock/event/transition-trace faults, compound multi-faults,\nearlier-phase masking, out-of-domain Direction B coordinates, and\nrandomized honest blocks).\n\nFix 6 off-chain prover workflow and detector bugs surfaced by the fuzzer:\n- Handle mempool-pending stage in doubleSpend workflow adapter instead of\n  throwing unsupported stage on submitted transactions awaiting inclusion.\n- Pass networkIdContracts.forcedScan into the manifest-bound networkId\n  workflow adapter so Direction B forced-scan proofs can execute.\n- Set scriptExecution to 'none' on reference-script-free networkId\n  field/proof carriage publication transactions.\n- Forward inner field-carriage prerequisite actions cleanly when\n  withFieldCarriagePrerequisite wrappers are stacked (minFee 9-field\n  stack and transitionTrace field + rawDatum stack).\n- Wire fieldPreimageCertificateMint and step_06 field-0/field-2 carriage\n  prerequisites into the manifest-bound transitionTrace workflow.\n- Ignore non-canonical output decoding failures during accepted-tx scans\n  in networkId and protectedOutputSignerMissing detectors where earlier\n  canonical-decodability families own the fault.",
+      "sha": "0412bcd67d545874c178579a42bbdbf67b612755",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0412bcd67d545874c178579a42bbdbf67b612755",
+      "message": "Keep large confirmed transactions evaluable after local chaining\n\nLocally produced outputs keep their provenance after confirmation. If a\ndraft exceeds the HTTP count or size limit, let the node resolve its\ninputs in the usual binary request. Keep explicit overrides intact\nunless the caller opts in. This keeps one request per draft.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T23:00:26Z"
+      "authorDate": "2026-12-26T17:07:40Z"
     },
     {
-      "sha": "6258e82ac8215b898fde52157218c56b5720b11f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6258e82ac8215b898fde52157218c56b5720b11f",
-      "message": "Update off-chain packages and emulator suites for Plutarch ABIs and PV11",
+      "sha": "05b291e98655c951536bee80974a8ded2247b71a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/05b291e98655c951536bee80974a8ded2247b71a",
+      "message": "Time commit lag from when work began to wait\n\nMidgardCommitLag fired while blocks were landing on schedule. It compared\nthe end time of the last block this node had committed with whether the node\nhad pending work. An operator that was off shift kept an old end time while\nthe other operator committed, and after a quiet spell the first payment made\nan old end time count at once.\n\nThe commitment tick now records since when pending work has waited with no\noperator's block landing, and the alert reads only that. It is recorded\nwhile commits are refused too, so a node that restarts into such a hold\nstill raises the alert.\n\nThe two values the alert read had no other purpose. They are gone, with the\nstartup code that filled one of them; startup only hydrates the cached\ncommit base.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T19:12:09Z"
+      "authorDate": "2026-12-26T16:30:39Z"
     },
     {
-      "sha": "ece9b11e04a9602469dfe01d76d9f9ea630feb76",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/ece9b11e04a9602469dfe01d76d9f9ea630feb76",
-      "message": "Remove Aiken contracts and cut over build, CI, scripts, and docs to Plutarch",
+      "sha": "89a920df15f542caa0e8f0570eca5b00dda4955a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/89a920df15f542caa0e8f0570eca5b00dda4955a",
+      "message": "Keep a bounded client batch together during submit coalescing\n\nFlush earlier work when adding a whole request would otherwise split parents and children across concurrent upstream calls. Keep independent requests concurrent and preserve the configured count and byte limits.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T19:12:09Z"
+      "authorDate": "2026-12-26T16:07:21Z"
     },
     {
-      "sha": "46021e7bcdc107c2f08da73e4743cfdc18e1f6bb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/46021e7bcdc107c2f08da73e4743cfdc18e1f6bb",
-      "message": "Port validation-trace, CEK machine, CIP-57 exporter, and Haskell test suite",
+      "sha": "699a53f2f4df68a268328c0e99899fa2073309e4",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/699a53f2f4df68a268328c0e99899fa2073309e4",
+      "message": "Reuse the evaluated transaction and retain only wallet-owned inputs\n\nKeep reference inputs out of coin selection without losing unspent wallet outputs. Reuse the settled draft for completion and chaining so fee changes and local evaluation agree on the inputs.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T19:12:09Z"
+      "authorDate": "2026-12-26T16:07:20Z"
     },
     {
-      "sha": "421e7b6915709bd00db5052f296430312fe5bba1",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/421e7b6915709bd00db5052f296430312fe5bba1",
-      "message": "Port protocol and classic fault-proof validators to Plutarch",
+      "sha": "c3a185f213db44569f791724298615843b2cc560",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c3a185f213db44569f791724298615843b2cc560",
+      "message": "Merge tx-validation into the chaining branch after the Plutarch migration",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T19:12:09Z"
+      "authorDate": "2026-12-26T15:38:40Z"
     },
     {
-      "sha": "0d4a15d6ca8689e21847f3bf2cb709d9e1be72a1",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0d4a15d6ca8689e21847f3bf2cb709d9e1be72a1",
-      "message": "Add Plutarch build setup, deployment profiles, docs, and core libraries",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T19:12:08Z"
-    },
-    {
-      "sha": "4a81115d8363840367d4d17cf941d2091cb37d5f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4a81115d8363840367d4d17cf941d2091cb37d5f",
-      "message": "Consolidate repository license to BSL-1.1",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-24T19:12:08Z"
+      "sha": "194e81f8206ed7f3dc16415fd4cd4cdc1b251501",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/194e81f8206ed7f3dc16415fd4cd4cdc1b251501",
+      "message": "Merge pull request #1015 from Anastasia-Labs/colll78/plutarch-port-v2\n\nPort all on-chain validators to Plutarch (PV11), close L1 completability gaps, add adversarial fuzzer, and consolidate BSL-1.1 license",
+      "authorName": "colll78",
+      "authorDate": "2026-12-26T15:16:02Z"
     }
   ],
   "contributors": [
@@ -374,10 +374,6 @@
   "releases": [],
   "commitActivity": [
     {
-      "week": 1766880000,
-      "total": 0
-    },
-    {
       "week": 1767484800,
       "total": 29
     },
@@ -467,7 +463,7 @@
     },
     {
       "week": 1780790400,
-      "total": 32
+      "total": 31
     },
     {
       "week": 1781395200,
@@ -579,7 +575,11 @@
     },
     {
       "week": 1797724800,
-      "total": 96
+      "total": 108
+    },
+    {
+      "week": 1798329600,
+      "total": 3
     }
   ]
 }
