@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-27T12:54:15.577Z",
+  "fetchedAt": "2026-12-28T15:58:38.966Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 119
+    "open_issues_count": 120
   },
   "languages": {
     "Aiken": 359544,
@@ -16,6 +16,27 @@
     "Perl": 37
   },
   "commits": [
+    {
+      "sha": "8c9f41c137053a56f2627d74d4fb0af12f4e536a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8c9f41c137053a56f2627d74d4fb0af12f4e536a",
+      "message": "Slim HeaderV1 to 17 fields and move l1_slot_config to protocol params\n\nRemove the 6 redundant/dead Tier-1 HeaderV1 fields (validation_traces_root,\nvalidation_trace_count, total_event_count, transition_step_count, block_slot,\nprotocol_version) across Plutarch validators, blueprint schemas, and all\nTypeScript packages.\n\nMove l1_slot_config into the live upgradable midgard_protocol_params UTxO\n(field 5, keeping operator_allow_list last) so slot mappings upgrade without\nredeploying validators, and derive block_slot live from StateQueueNode.block_time\nin state_queue_yields.commit, invalid_range/step_01, validation_trace/source_v1,\nand validation_trace/cek_context_tx_info.\n\nBind the inclusive commit upper bound block_time into da_verifier.committee\nattestations so event-only catch-up signatures cannot be replayed at a later\ncommit time. Collapse transition_trace CountFault into a single proof arm and\noptimize shared Plutarch proof/block/params paths for net -93 B across all 595\nunique scripts vs eb16bfa20.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-28T14:36:33Z"
+    },
+    {
+      "sha": "eb16bfa207360ae1ce40700973f53ef68ea8f480",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/eb16bfa207360ae1ce40700973f53ef68ea8f480",
+      "message": "Slim HeaderV1 to 23 fields and read live protocol params in fault proofs",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-28T03:53:40Z"
+    },
+    {
+      "sha": "1fe1cf15eadc5e995d1f97717d119eec416ef927",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1fe1cf15eadc5e995d1f97717d119eec416ef927",
+      "message": "Add upgradable midgard_protocol_params contracts and drop arbitrary commit caps",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-27T18:55:48Z"
+    },
     {
       "sha": "f2092e526d065c74af11d7382bf28846d37c92a5",
       "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f2092e526d065c74af11d7382bf28846d37c92a5",
@@ -99,27 +120,6 @@
       "message": "Keep a bounded client batch together during submit coalescing\n\nFlush earlier work when adding a whole request would otherwise split parents and children across concurrent upstream calls. Keep independent requests concurrent and preserve the configured count and byte limits.",
       "authorName": "Philip DiSarro",
       "authorDate": "2026-12-26T16:07:21Z"
-    },
-    {
-      "sha": "699a53f2f4df68a268328c0e99899fa2073309e4",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/699a53f2f4df68a268328c0e99899fa2073309e4",
-      "message": "Reuse the evaluated transaction and retain only wallet-owned inputs\n\nKeep reference inputs out of coin selection without losing unspent wallet outputs. Reuse the settled draft for completion and chaining so fee changes and local evaluation agree on the inputs.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T16:07:20Z"
-    },
-    {
-      "sha": "c3a185f213db44569f791724298615843b2cc560",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c3a185f213db44569f791724298615843b2cc560",
-      "message": "Merge tx-validation into the chaining branch after the Plutarch migration",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T15:38:40Z"
-    },
-    {
-      "sha": "194e81f8206ed7f3dc16415fd4cd4cdc1b251501",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/194e81f8206ed7f3dc16415fd4cd4cdc1b251501",
-      "message": "Merge pull request #1015 from Anastasia-Labs/colll78/plutarch-port-v2\n\nPort all on-chain validators to Plutarch (PV11), close L1 completability gaps, add adversarial fuzzer, and consolidate BSL-1.1 license",
-      "authorName": "colll78",
-      "authorDate": "2026-12-26T15:16:02Z"
     }
   ],
   "contributors": [
@@ -363,12 +363,6 @@
       "title": "Submit ingress P1 gate: flat admission rate and measurement M1",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/877",
       "updated_at": "2026-11-30T13:29:05Z"
-    },
-    {
-      "number": 82,
-      "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
-      "updated_at": "2026-11-21T23:25:06Z"
     }
   ],
   "releases": [],
@@ -579,7 +573,7 @@
     },
     {
       "week": 1798329600,
-      "total": 3
+      "total": 6
     }
   ]
 }
