@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-28T15:58:38.966Z",
+  "fetchedAt": "2026-12-29T14:46:51.305Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 120
+    "open_issues_count": 123
   },
   "languages": {
     "Aiken": 359544,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "8c9f41c137053a56f2627d74d4fb0af12f4e536a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/8c9f41c137053a56f2627d74d4fb0af12f4e536a",
-      "message": "Slim HeaderV1 to 17 fields and move l1_slot_config to protocol params\n\nRemove the 6 redundant/dead Tier-1 HeaderV1 fields (validation_traces_root,\nvalidation_trace_count, total_event_count, transition_step_count, block_slot,\nprotocol_version) across Plutarch validators, blueprint schemas, and all\nTypeScript packages.\n\nMove l1_slot_config into the live upgradable midgard_protocol_params UTxO\n(field 5, keeping operator_allow_list last) so slot mappings upgrade without\nredeploying validators, and derive block_slot live from StateQueueNode.block_time\nin state_queue_yields.commit, invalid_range/step_01, validation_trace/source_v1,\nand validation_trace/cek_context_tx_info.\n\nBind the inclusive commit upper bound block_time into da_verifier.committee\nattestations so event-only catch-up signatures cannot be replayed at a later\ncommit time. Collapse transition_trace CountFault into a single proof arm and\noptimize shared Plutarch proof/block/params paths for net -93 B across all 595\nunique scripts vs eb16bfa20.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-28T14:36:33Z"
-    },
-    {
-      "sha": "eb16bfa207360ae1ce40700973f53ef68ea8f480",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/eb16bfa207360ae1ce40700973f53ef68ea8f480",
-      "message": "Slim HeaderV1 to 23 fields and read live protocol params in fault proofs",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-28T03:53:40Z"
-    },
-    {
-      "sha": "1fe1cf15eadc5e995d1f97717d119eec416ef927",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1fe1cf15eadc5e995d1f97717d119eec416ef927",
-      "message": "Add upgradable midgard_protocol_params contracts and drop arbitrary commit caps",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-27T18:55:48Z"
-    },
-    {
-      "sha": "f2092e526d065c74af11d7382bf28846d37c92a5",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f2092e526d065c74af11d7382bf28846d37c92a5",
-      "message": "Give a fraud drill's own transfer a different output from its forced order\n\nOn an attached stack our node commits the drill's transfer once the fault is\nremoved. When the ledger owner held one output, the family's forced order or\nwithdrawal and that transfer both needed it: the node executed the order\nfirst, and the transfer never landed.\n\nThe transfer now leaves the output the family's forced order spends, and the\nfunding check before each family tops the owner up until outputs besides that\none pay for the transfer. An output holding an L2 token no longer counts as\nfundable, since a withdrawal names none.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-27T06:34:52Z"
-    },
-    {
-      "sha": "f4f3259e1ff2966ab328606411f62a237aa81e05",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/f4f3259e1ff2966ab328606411f62a237aa81e05",
-      "message": "Build the transition trace's blocks on the stack node's fee schedule\n\nOn an attached stack the trace published its blocks with the fixture's zero\nfee schedule. The drill prices its transfer by the header it builds on, so it\npaid less than our node accepts. The trace now reads the node's fee schedule\nand commits it in each of its blocks.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-27T06:34:50Z"
-    },
-    {
-      "sha": "882b5c657d7a17db4db8ecf166a67de489dee4a8",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/882b5c657d7a17db4db8ecf166a67de489dee4a8",
-      "message": "Judge another operator's block by its own fee schedule\n\nA node replaying another operator's block refused it unless the header's\nmin_fee_a and min_fee_b equalled its own configuration. L1 only bounds those\ntwo fields, and the watcher and mg-node already judge a block by the schedule\nits header commits. Operators with different fee settings therefore could not\nfollow each other's blocks, and the refusing node stayed unready.\n\nThe import now replays a block's transactions under the header's schedule and\nno longer takes one from the caller. A node still prices the payments it\naccepts, and the blocks it builds, by its own configuration.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-27T06:34:49Z"
-    },
-    {
-      "sha": "9a428be30a7adcd5fb6063de5feb0dffbb58e21d",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9a428be30a7adcd5fb6063de5feb0dffbb58e21d",
-      "message": "Reuse Lucid fixtures and share submit batch test setup\n\nBuild on the existing wallet, UTxO and provider fixtures. Centralize coalescer cleanup and upstream replies while keeping batching limits explicit in each case.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T23:47:55Z"
-    },
-    {
-      "sha": "070620ba1477826cfaba10e42c1ee546ce2882e4",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/070620ba1477826cfaba10e42c1ee546ce2882e4",
-      "message": "Merge pull request #1017 from Anastasia-Labs/commit-lag-alert\n\nTime commit lag from when work began to wait",
+      "sha": "3fcc3b3b4d6f2d2922bd5879b16c1fa40821a97f",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3fcc3b3b4d6f2d2922bd5879b16c1fa40821a97f",
+      "message": "perf(plutarch): hoist LinkedList helpers, dedup OperatorDirectory/FeeAccounts, simplify CorrectionLock (#1035) (#1035)",
       "authorName": "colll78",
-      "authorDate": "2026-12-26T18:15:28Z"
+      "authorDate": "2026-12-29T10:51:19Z"
     },
     {
-      "sha": "9e63cec3549c67bfe74ff3ff14fd8e61af681bde",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9e63cec3549c67bfe74ff3ff14fd8e61af681bde",
-      "message": "Share evaluation limits between Lucid and the HTTP server\n\nThe builder chooses whether to include local outputs using the same\nlimits enforced by the node. Share those bounds and the transaction\nmedia type in a dependency-free entry point so HTTP clients can use\nthem without importing the batch compression code.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T17:37:48Z"
+      "sha": "33222b3a5de9a5eb8fc30623606b4170bb117081",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/33222b3a5de9a5eb8fc30623606b4170bb117081",
+      "message": "Share classic fault-proof openings and validator continuations (#1025) (#1025)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T09:44:51Z"
     },
     {
-      "sha": "9585105633c193fbfc6ca4ac0c94261443b767c2",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/9585105633c193fbfc6ca4ac0c94261443b767c2",
-      "message": "Enforce ordered submission limits on the encoded batch\n\nThe coalescer pads its reservation to keep batches within the wire\nlimit. A chain can fit on the wire even if its reservation is over budget.\nEncode those groups separately so the codec decides their size without\nsplitting them or flushing unrelated pending submissions.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T17:37:46Z"
+      "sha": "a6ed361e5ff673fd9cc9bdb0bd2423a5ad23558f",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a6ed361e5ff673fd9cc9bdb0bd2423a5ad23558f",
+      "message": "Share MPF proof walks and use the ledger asset-name bound (#1034) (#1034)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T09:38:41Z"
     },
     {
-      "sha": "54af102eda9e50f1631a700e5a0999a709f9ec87",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/54af102eda9e50f1631a700e5a0999a709f9ec87",
-      "message": "Reject duplicate provider outputs before balancing a chain\n\nA custom provider can return the same coin twice. Normalize every wallet\nsource at the same boundary so the builder cannot fund a payment twice\nwith one input. Validate consecutive copies of an address only once.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T17:37:46Z"
+      "sha": "52b6df0fb5cb84d2fe96f537a7ecb9562839d1ec",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/52b6df0fb5cb84d2fe96f537a7ecb9562839d1ec",
+      "message": "perf(user-events): optimize TxOrder CBOR/MPF walks, scope History arms, and apply S8 (#1033)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T08:32:17Z"
     },
     {
-      "sha": "44f8a37acd73baa587620011b1f9c1e322000e46",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/44f8a37acd73baa587620011b1f9c1e322000e46",
-      "message": "Reserve submit capacity only for explicitly ordered batches\n\nIndependent requests just over half the batch limit nearly doubled\nupstream calls when every group stayed together. Let clients request\nordered forwarding for chains. Reject groups that cannot fit before\ndispatch and keep the existing packing policy for all other traffic.\n\nResolve each client batch with one promise and return results by index\neven when upstream requests finish out of order.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T17:07:41Z"
+      "sha": "761ec4971fb9c3123f0c48c0d144cfe2f5637461",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/761ec4971fb9c3123f0c48c0d144cfe2f5637461",
+      "message": "perf(lop): replace equalsData markers, O(N) Raw.pitem, and runtime empty-constr summaries (#1038)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T08:28:31Z"
     },
     {
-      "sha": "0412bcd67d545874c178579a42bbdbf67b612755",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0412bcd67d545874c178579a42bbdbf67b612755",
-      "message": "Keep large confirmed transactions evaluable after local chaining\n\nLocally produced outputs keep their provenance after confirmation. If a\ndraft exceeds the HTTP count or size limit, let the node resolve its\ninputs in the usual binary request. Keep explicit overrides intact\nunless the caller opts in. This keeps one request per draft.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T17:07:40Z"
+      "sha": "365747952d4e77aa86955b1fde36a8671b35ebe3",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/365747952d4e77aa86955b1fde36a8671b35ebe3",
+      "message": "perf(onchain): optimize availability challenge yields, DA bond/params, and field certificates (#1037)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T08:16:53Z"
     },
     {
-      "sha": "05b291e98655c951536bee80974a8ded2247b71a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/05b291e98655c951536bee80974a8ded2247b71a",
-      "message": "Time commit lag from when work began to wait\n\nMidgardCommitLag fired while blocks were landing on schedule. It compared\nthe end time of the last block this node had committed with whether the node\nhad pending work. An operator that was off shift kept an old end time while\nthe other operator committed, and after a quiet spell the first payment made\nan old end time count at once.\n\nThe commitment tick now records since when pending work has waited with no\noperator's block landing, and the alert reads only that. It is recorded\nwhile commits are refused too, so a node that restarts into such a hold\nstill raises the alert.\n\nThe two values the alert read had no other purpose. They are gone, with the\nstartup code that filled one of them; startup only hydrates the cached\ncommit base.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T16:30:39Z"
+      "sha": "74ff27c41568e1efbce44902fa8ff531ea107ecc",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/74ff27c41568e1efbce44902fa8ff531ea107ecc",
+      "message": "fix(plutarch): forbid history observer withdrawals in tx_order_v1.spend (#1032)\n\nClose the tx-order / history-retirement refund-output overlap observation\nwith zero ABI change:\n- Read depositHistory (field 7) and withdrawalHistory (field 8) from the\n  already-authenticated hub oracle datum alongside stateQueue (4) and\n  orderPolicy (9), and check txInfoWdrl (field 6) via pwithdrawalOf.\n- Under C2 (docs/cross-validator-facts.md), no deposit/withdrawal history\n  or history-retirement operation can run without its observer withdrawal;\n  forbidding both withdrawals (with an empty-map fast path) prevents any\n  tx-order refund output from overlapping a history-retirement refund.\n- Verified via git grep across demo/midgard-sdk and demo/mg-sequencer that\n  no off-chain transaction builder batches tx_order_v1.spend with history\n  observer withdrawals.\n- Add positive (unrelated script withdrawal) and negative (deposit history,\n  withdrawal history, and mixed withdrawals) tests in\n  tests/Validators/UserEvents/TxOrder.hs and mark the PORT-STATE.md\n  observation resolved.",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T08:07:49Z"
     },
     {
-      "sha": "89a920df15f542caa0e8f0570eca5b00dda4955a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/89a920df15f542caa0e8f0570eca5b00dda4955a",
-      "message": "Keep a bounded client batch together during submit coalescing\n\nFlush earlier work when adding a whole request would otherwise split parents and children across concurrent upstream calls. Keep independent requests concurrent and preserve the configured count and byte limits.",
+      "sha": "0ba879316cff95525416ce7a1641e7c229b9adb7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0ba879316cff95525416ce7a1641e7c229b9adb7",
+      "message": "Reduce validation machine and validation trace script costs (#1030)\n\nShare CEK continuations and redeemer encodings, batch canonical CBOR fields and skip unused witness prefixes. Preserve scalar checks and exact lengths, with regression cases for malformed witnesses and raw frontier peaks.",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T07:58:41Z"
+    },
+    {
+      "sha": "2d88b9ed3be5daecab7ef1c0ba8266f35521217c",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2d88b9ed3be5daecab7ef1c0ba8266f35521217c",
+      "message": "Optimize ProtocolParamsUpdater, core state-queue yields, Hub, and SchedulerSpend (#1036)",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-26T16:07:21Z"
+      "authorDate": "2026-12-29T07:43:35Z"
+    },
+    {
+      "sha": "84ba77146e47e15497c2475015c52237e3b54e88",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/84ba77146e47e15497c2475015c52237e3b54e88",
+      "message": "perf(plutarch): optimize CekData frontier, Direct Data memory, SemanticMemory loops, and scalar codecs (#1031)\n\n- CekData.BlobFrontier: replace 9-branch ppow2 with bounded pexpModInteger # 2 # n # 2^32\n  (sole caller ppeaksWellFormed enforces 0 <= h <= 31; saves 3,794 B across 30 validators).\n- Cek.Builtin.Direct: reuse field 2 of psemanticDataSummary # expected in presultIsDataWith\n  instead of re-traversing pdataMemorySize # expected (eliminates full recursive Data pass).\n- Cek.Staged.SemanticMemory: extract verifySecond for openPairNode after ptopNodeMatches\n  (keeping full verifyPairLinks on recursive Pair folding) and share 3-field MemOpV1 +\n  withTopFrame decoding across all 3 pfoldMemSteps branches (-246 B on semantic_memory_loop,\n  -187 B on staged_pv11_seq_loop).\n- CekData.{SourceBlob,Bytes,Integer}: consolidate duplicated 114-line scalar-control codecs\n  into shared Haskell helpers in SourceBlob.hs (preserving stageMeasure 2 vs 3 and exact UPLC).\n- ValidationTraceCekPv11SeqMem: add positive sndPair (30) and Mode B CaseConstant (arm 41)\n  Pair-opening tests plus 8 negative tests covering openPairNode, recursive pair links, and\n  MemOpV1 tag/arity/frame-kind validation.",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T07:30:55Z"
+    },
+    {
+      "sha": "e02c6a53d3cc98ccd87695332e4d65411af53aeb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e02c6a53d3cc98ccd87695332e4d65411af53aeb",
+      "message": "Share validation-trace checks and CEK loop continuations (#1027)\n\nReuse the thread token extractor and specialize prover, fee and exact winning-state checks. Bind loop advancement and output construction once and read the input script hash only on self hops.\n\nGenerate both semantic dispatch tables at compile time. Check all slots and unsupported tags against the independent model, plus the progress and witness guards on first and final hops.",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T07:30:47Z"
+    },
+    {
+      "sha": "efce5ad73ccfe373d25a846d222bef1ebf4853ba",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/efce5ad73ccfe373d25a846d222bef1ebf4853ba",
+      "message": "perf(plutarch): optimize all 6 ScriptDecode class stakers and coordinator (#1026)\n\n- ScriptDecode.Exec: rewrite popenReveals in CPS threading the stack root\n  directly as PByteString without BData/unBData or dummy head pairs across\n  all 6 class stakers (-23 to -24 B/staker; -465.6M CPU / -2.12M Mem on\n  term_v1, -358.4M CPU / -1.73M Mem on value_v1).\n- ScriptDecode.BulkOnce: gate dead unit-metering, bounds, and key-chunk\n  accounting in pvalueOnce/pkey when check == False (C4; -138 B off\n  script_decode_fold_v1, -58.3M CPU / -245K Mem on List Value).\n  Note: W8's pconsCborNat replacement in BulkFold/BulkOnce cumulative loops\n  was benchmarked and rejected because running totals exceed 24 after 6-8\n  elements, regressing Mem by +29-39% and CPU by +4.5-6.5% on long lists.\n- ScriptDecode.DataStep: fast-path DFold (remaining > 0) before unpacking\n  sourceD or allocating per-tick closures, hoist ptrailStep, inline cold\n  pcloseList, pass pos/left into pdataFoldFinish, and dispatch DItem/strings\n  without per-tick stringsD delay (-4.34B CPU / -30.33M Mem across 465\n  accepting Data staker cases; +104 B).\n- Validators.ScriptDecode & ListStep/ValueStep/Sink: shift sparse pcaseInt\n  scrutinees (control - controlDone, frameIdx - frameConstant), replace\n  17-branch padded ListStep dispatch with hot-first pif, drop redundant\n  credentialTag == 1 under L17 in pchains, and bind plengthBS pending once\n  in psinkRoot.",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T07:30:23Z"
+    },
+    {
+      "sha": "bfb8f3c3dfeef857fa7515d6fb1d001738eff5d7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bfb8f3c3dfeef857fa7515d6fb1d001738eff5d7",
+      "message": "Merge pull request #1029 from Anastasia-Labs/onchain-wins/perf-witness-opening-and-cbor-dedup\n\nperf(plutarch): eliminate witness-set CBOR round-trip, fast-path BoundedItem.pfromBytes, and consolidate pcborNat (-8.1 KB)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T07:08:54Z"
+    },
+    {
+      "sha": "a93d2203548a82d6f47435a7c15f257fe5b55fe1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a93d2203548a82d6f47435a7c15f257fe5b55fe1",
+      "message": "Merge pull request #1020 from Anastasia-Labs/onchain-wins/perf-classic-step-skeleton\n\nperf(plutarch): deduplicate Step.hs thread/continue/close skeletons and fuse list access (-27.6 KB)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T05:58:18Z"
+    },
+    {
+      "sha": "5a4ad9f956c08bc848b93649e6ae2f5e7f8c4e84",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5a4ad9f956c08bc848b93649e6ae2f5e7f8c4e84",
+      "message": "Merge pull request #1024 from Anastasia-Labs/onchain-wins/perf-cek-pv11-budget-and-loops\n\nperf(cek): share PV11 budget size evaluation and factor Pv11Value loop builders (-1,212 B off #1 largest validator, -60M CPU)",
+      "authorName": "colll78",
+      "authorDate": "2026-12-29T05:42:40Z"
     }
   ],
   "contributors": [
@@ -345,24 +345,6 @@
       "title": "Public submit ingress redesign: 5,000 TPS per node",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/870",
       "updated_at": "2026-11-30T13:29:10Z"
-    },
-    {
-      "number": 889,
-      "title": "Submit ingress P3 gate: 5,000 TPS with 20 % junk",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/889",
-      "updated_at": "2026-11-30T13:29:08Z"
-    },
-    {
-      "number": 884,
-      "title": "Submit ingress P2 gate: 5,000 TPS from 1,000+ source IPs",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/884",
-      "updated_at": "2026-11-30T13:29:07Z"
-    },
-    {
-      "number": 877,
-      "title": "Submit ingress P1 gate: flat admission rate and measurement M1",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/877",
-      "updated_at": "2026-11-30T13:29:05Z"
     }
   ],
   "releases": [],
@@ -401,7 +383,7 @@
     },
     {
       "week": 1772323200,
-      "total": 26
+      "total": 25
     },
     {
       "week": 1772928000,
@@ -417,15 +399,15 @@
     },
     {
       "week": 1774742400,
-      "total": 30
+      "total": 29
     },
     {
       "week": 1775347200,
-      "total": 42
+      "total": 41
     },
     {
       "week": 1775952000,
-      "total": 32
+      "total": 31
     },
     {
       "week": 1776556800,
@@ -457,11 +439,11 @@
     },
     {
       "week": 1780790400,
-      "total": 31
+      "total": 30
     },
     {
       "week": 1781395200,
-      "total": 21
+      "total": 13
     },
     {
       "week": 1782000000,
@@ -477,7 +459,7 @@
     },
     {
       "week": 1783814400,
-      "total": 11
+      "total": 9
     },
     {
       "week": 1784419200,
@@ -489,11 +471,11 @@
     },
     {
       "week": 1785628800,
-      "total": 188
+      "total": 0
     },
     {
       "week": 1786233600,
-      "total": 9
+      "total": 0
     },
     {
       "week": 1786838400,
@@ -501,15 +483,15 @@
     },
     {
       "week": 1787443200,
-      "total": 1
+      "total": 0
     },
     {
       "week": 1788048000,
-      "total": 3
+      "total": 0
     },
     {
       "week": 1788652800,
-      "total": 46
+      "total": 45
     },
     {
       "week": 1789257600,
@@ -517,11 +499,11 @@
     },
     {
       "week": 1789862400,
-      "total": 174
+      "total": 172
     },
     {
       "week": 1790467200,
-      "total": 210
+      "total": 209
     },
     {
       "week": 1791072000,
@@ -529,7 +511,7 @@
     },
     {
       "week": 1791676800,
-      "total": 272
+      "total": 270
     },
     {
       "week": 1792281600,
@@ -557,7 +539,7 @@
     },
     {
       "week": 1795910400,
-      "total": 115
+      "total": 110
     },
     {
       "week": 1796515200,
@@ -573,7 +555,7 @@
     },
     {
       "week": 1798329600,
-      "total": 6
+      "total": 42
     }
   ]
 }
