@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-29T14:46:51.305Z",
+  "fetchedAt": "2026-12-30T13:54:48.915Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 123
+    "open_issues_count": 121
   },
   "languages": {
     "Aiken": 359544,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "3fcc3b3b4d6f2d2922bd5879b16c1fa40821a97f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3fcc3b3b4d6f2d2922bd5879b16c1fa40821a97f",
-      "message": "perf(plutarch): hoist LinkedList helpers, dedup OperatorDirectory/FeeAccounts, simplify CorrectionLock (#1035) (#1035)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T10:51:19Z"
-    },
-    {
-      "sha": "33222b3a5de9a5eb8fc30623606b4170bb117081",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/33222b3a5de9a5eb8fc30623606b4170bb117081",
-      "message": "Share classic fault-proof openings and validator continuations (#1025) (#1025)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T09:44:51Z"
-    },
-    {
-      "sha": "a6ed361e5ff673fd9cc9bdb0bd2423a5ad23558f",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a6ed361e5ff673fd9cc9bdb0bd2423a5ad23558f",
-      "message": "Share MPF proof walks and use the ledger asset-name bound (#1034) (#1034)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T09:38:41Z"
-    },
-    {
-      "sha": "52b6df0fb5cb84d2fe96f537a7ecb9562839d1ec",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/52b6df0fb5cb84d2fe96f537a7ecb9562839d1ec",
-      "message": "perf(user-events): optimize TxOrder CBOR/MPF walks, scope History arms, and apply S8 (#1033)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T08:32:17Z"
-    },
-    {
-      "sha": "761ec4971fb9c3123f0c48c0d144cfe2f5637461",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/761ec4971fb9c3123f0c48c0d144cfe2f5637461",
-      "message": "perf(lop): replace equalsData markers, O(N) Raw.pitem, and runtime empty-constr summaries (#1038)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T08:28:31Z"
-    },
-    {
-      "sha": "365747952d4e77aa86955b1fde36a8671b35ebe3",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/365747952d4e77aa86955b1fde36a8671b35ebe3",
-      "message": "perf(onchain): optimize availability challenge yields, DA bond/params, and field certificates (#1037)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T08:16:53Z"
-    },
-    {
-      "sha": "74ff27c41568e1efbce44902fa8ff531ea107ecc",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/74ff27c41568e1efbce44902fa8ff531ea107ecc",
-      "message": "fix(plutarch): forbid history observer withdrawals in tx_order_v1.spend (#1032)\n\nClose the tx-order / history-retirement refund-output overlap observation\nwith zero ABI change:\n- Read depositHistory (field 7) and withdrawalHistory (field 8) from the\n  already-authenticated hub oracle datum alongside stateQueue (4) and\n  orderPolicy (9), and check txInfoWdrl (field 6) via pwithdrawalOf.\n- Under C2 (docs/cross-validator-facts.md), no deposit/withdrawal history\n  or history-retirement operation can run without its observer withdrawal;\n  forbidding both withdrawals (with an empty-map fast path) prevents any\n  tx-order refund output from overlapping a history-retirement refund.\n- Verified via git grep across demo/midgard-sdk and demo/mg-sequencer that\n  no off-chain transaction builder batches tx_order_v1.spend with history\n  observer withdrawals.\n- Add positive (unrelated script withdrawal) and negative (deposit history,\n  withdrawal history, and mixed withdrawals) tests in\n  tests/Validators/UserEvents/TxOrder.hs and mark the PORT-STATE.md\n  observation resolved.",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T08:07:49Z"
-    },
-    {
-      "sha": "0ba879316cff95525416ce7a1641e7c229b9adb7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0ba879316cff95525416ce7a1641e7c229b9adb7",
-      "message": "Reduce validation machine and validation trace script costs (#1030)\n\nShare CEK continuations and redeemer encodings, batch canonical CBOR fields and skip unused witness prefixes. Preserve scalar checks and exact lengths, with regression cases for malformed witnesses and raw frontier peaks.",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T07:58:41Z"
-    },
-    {
-      "sha": "2d88b9ed3be5daecab7ef1c0ba8266f35521217c",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2d88b9ed3be5daecab7ef1c0ba8266f35521217c",
-      "message": "Optimize ProtocolParamsUpdater, core state-queue yields, Hub, and SchedulerSpend (#1036)",
+      "sha": "4507576347529aedfc03627ee0c756f84d5330d7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4507576347529aedfc03627ee0c756f84d5330d7",
+      "message": "fix(mg-challenger): preserve resolved history fast path in createWatcherCatalogueReplayer",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-29T07:43:35Z"
+      "authorDate": "2026-12-30T10:27:25Z"
     },
     {
-      "sha": "84ba77146e47e15497c2475015c52237e3b54e88",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/84ba77146e47e15497c2475015c52237e3b54e88",
-      "message": "perf(plutarch): optimize CekData frontier, Direct Data memory, SemanticMemory loops, and scalar codecs (#1031)\n\n- CekData.BlobFrontier: replace 9-branch ppow2 with bounded pexpModInteger # 2 # n # 2^32\n  (sole caller ppeaksWellFormed enforces 0 <= h <= 31; saves 3,794 B across 30 validators).\n- Cek.Builtin.Direct: reuse field 2 of psemanticDataSummary # expected in presultIsDataWith\n  instead of re-traversing pdataMemorySize # expected (eliminates full recursive Data pass).\n- Cek.Staged.SemanticMemory: extract verifySecond for openPairNode after ptopNodeMatches\n  (keeping full verifyPairLinks on recursive Pair folding) and share 3-field MemOpV1 +\n  withTopFrame decoding across all 3 pfoldMemSteps branches (-246 B on semantic_memory_loop,\n  -187 B on staged_pv11_seq_loop).\n- CekData.{SourceBlob,Bytes,Integer}: consolidate duplicated 114-line scalar-control codecs\n  into shared Haskell helpers in SourceBlob.hs (preserving stageMeasure 2 vs 3 and exact UPLC).\n- ValidationTraceCekPv11SeqMem: add positive sndPair (30) and Mode B CaseConstant (arm 41)\n  Pair-opening tests plus 8 negative tests covering openPairNode, recursive pair links, and\n  MemOpV1 tag/arity/frame-kind validation.",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T07:30:55Z"
+      "sha": "88799ec072577de9043566d25a41537ab108eef0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/88799ec072577de9043566d25a41537ab108eef0",
+      "message": "fix(verify-pr,journeys,bench): fix Node 24 test glob, sharded SIGTERM, intermediate sweeps, and PHAS memory",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T09:38:03Z"
     },
     {
-      "sha": "e02c6a53d3cc98ccd87695332e4d65411af53aeb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e02c6a53d3cc98ccd87695332e4d65411af53aeb",
-      "message": "Share validation-trace checks and CEK loop continuations (#1027)\n\nReuse the thread token extractor and specialize prover, fee and exact winning-state checks. Bind loop advancement and output construction once and read the input script hash only on self hops.\n\nGenerate both semantic dispatch tables at compile time. Check all slots and unsupported tags against the independent model, plus the progress and witness guards on first and final hops.",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T07:30:47Z"
+      "sha": "33059fe4e3f2c5dd2310dc485a14a51e2495e87e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/33059fe4e3f2c5dd2310dc485a14a51e2495e87e",
+      "message": "chore(test,bench): unify VERIFY_PR_BENCH metric schema and shared vitest helpers",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T09:27:17Z"
     },
     {
-      "sha": "efce5ad73ccfe373d25a846d222bef1ebf4853ba",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/efce5ad73ccfe373d25a846d222bef1ebf4853ba",
-      "message": "perf(plutarch): optimize all 6 ScriptDecode class stakers and coordinator (#1026)\n\n- ScriptDecode.Exec: rewrite popenReveals in CPS threading the stack root\n  directly as PByteString without BData/unBData or dummy head pairs across\n  all 6 class stakers (-23 to -24 B/staker; -465.6M CPU / -2.12M Mem on\n  term_v1, -358.4M CPU / -1.73M Mem on value_v1).\n- ScriptDecode.BulkOnce: gate dead unit-metering, bounds, and key-chunk\n  accounting in pvalueOnce/pkey when check == False (C4; -138 B off\n  script_decode_fold_v1, -58.3M CPU / -245K Mem on List Value).\n  Note: W8's pconsCborNat replacement in BulkFold/BulkOnce cumulative loops\n  was benchmarked and rejected because running totals exceed 24 after 6-8\n  elements, regressing Mem by +29-39% and CPU by +4.5-6.5% on long lists.\n- ScriptDecode.DataStep: fast-path DFold (remaining > 0) before unpacking\n  sourceD or allocating per-tick closures, hoist ptrailStep, inline cold\n  pcloseList, pass pos/left into pdataFoldFinish, and dispatch DItem/strings\n  without per-tick stringsD delay (-4.34B CPU / -30.33M Mem across 465\n  accepting Data staker cases; +104 B).\n- Validators.ScriptDecode & ListStep/ValueStep/Sink: shift sparse pcaseInt\n  scrutinees (control - controlDone, frameIdx - frameConstant), replace\n  17-branch padded ListStep dispatch with hot-first pif, drop redundant\n  credentialTag == 1 under L17 in pchains, and bind plengthBS pending once\n  in psinkRoot.",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T07:30:23Z"
+      "sha": "0073aa407e99cc2869d47d23455ca536ee697568",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0073aa407e99cc2869d47d23455ca536ee697568",
+      "message": "Finalize resumed watcher journeys and isolate devnet shards and test workers\n\nBind the journey mode before starting, reject projected-invalid withdrawals, and fingerprint snapshot producers. Stop shard boots before teardown and allocate separate ports for each worktree offset.\n\nRestore rejection reporting in shared forks, run shard tests in the standard suite, and track SQLite replay restarts without epoch queries.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T09:15:09Z"
     },
     {
-      "sha": "bfb8f3c3dfeef857fa7515d6fb1d001738eff5d7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/bfb8f3c3dfeef857fa7515d6fb1d001738eff5d7",
-      "message": "Merge pull request #1029 from Anastasia-Labs/onchain-wins/perf-witness-opening-and-cbor-dedup\n\nperf(plutarch): eliminate witness-set CBOR round-trip, fast-path BoundedItem.pfromBytes, and consolidate pcborNat (-8.1 KB)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T07:08:54Z"
+      "sha": "d9f8806cc93c43e1be3b400964125b8355c8a3e2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d9f8806cc93c43e1be3b400964125b8355c8a3e2",
+      "message": "fix(fault-proofs): fit Walks across Data boundaries and report validation costs\n\nKeep proven ceilings with their bounded cursors and distinguish the next Data operation before reusing a failed probe. Recover the 283rd tick on the 836-item list.\n\nSeparate signed publication tests from ledger fixtures, exercise both writeBits threads, reset recorder history, and share boundary sizing. Report native throughput, replay costs and process memory with the existing performance gates.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T09:12:04Z"
     },
     {
-      "sha": "a93d2203548a82d6f47435a7c15f257fe5b55fe1",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a93d2203548a82d6f47435a7c15f257fe5b55fe1",
-      "message": "Merge pull request #1020 from Anastasia-Labs/onchain-wins/perf-classic-step-skeleton\n\nperf(plutarch): deduplicate Step.hs thread/continue/close skeletons and fuse list access (-27.6 KB)",
-      "authorName": "colll78",
-      "authorDate": "2026-12-29T05:58:18Z"
+      "sha": "0bd49d5e735762c7e8d444814db2bf9e2aa14d90",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0bd49d5e735762c7e8d444814db2bf9e2aa14d90",
+      "message": "Share emulator snapshots and report verified projection, MPF and sequencer benchmarks\n\nRemove unused fork sizing, journal options and replay branches. Validate SQLite reads and native transaction round trips, isolate Phase A timings, and emit workload metrics before enforcing performance limits.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T09:04:14Z"
     },
     {
-      "sha": "5a4ad9f956c08bc848b93649e6ae2f5e7f8c4e84",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5a4ad9f956c08bc848b93649e6ae2f5e7f8c4e84",
-      "message": "Merge pull request #1024 from Anastasia-Labs/onchain-wins/perf-cek-pv11-budget-and-loops\n\nperf(cek): share PV11 budget size evaluation and factor Pv11Value loop builders (-1,212 B off #1 largest validator, -60M CPU)",
+      "sha": "3a02ad59c9e43427d0bcc4eb0feeda26e2455801",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3a02ad59c9e43427d0bcc4eb0feeda26e2455801",
+      "message": "fix(harness,ci): harden verify-pr, contrib build, test-support, and CI pipelines",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T09:02:28Z"
+    },
+    {
+      "sha": "27e2c8d1b447c69fff79ff6ec80721f2de55ec31",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/27e2c8d1b447c69fff79ff6ec80721f2de55ec31",
+      "message": "fix(fault-proofs): assign distinct txHashes with outputIndex 0 to directly placed plain reference scripts\n\nReal single-script plain reference publications place each script at outputIndex 0 (1-byte CBOR 0x00). Sharing a single txHash with incrementing outputIndex >= 24 caused CBOR reference-input encoding to grow by 1 byte (0x18 <idx>), pushing four inline-cap boundary tests to 15,873 bytes instead of 15,872 bytes.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T08:24:12Z"
+    },
+    {
+      "sha": "6e4bda909ae0e5c33207ba318335d2ebb56f2c25",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6e4bda909ae0e5c33207ba318335d2ebb56f2c25",
+      "message": "perf(contrib): parallelize build-freshness lanes and run real-tsup tracer probes on minimal fixture",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T06:37:56Z"
+    },
+    {
+      "sha": "2595c118844ddc5b994f5cd0d0c23b1f9f8b823b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2595c118844ddc5b994f5cd0d0c23b1f9f8b823b",
+      "message": "perf(verify-pr): budget validation at 2.25 GiB/fork and reuse fresh midgard-export in devnet worktree",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T06:33:25Z"
+    },
+    {
+      "sha": "76bbfc56df7ded4eeff4643e64b5b3ae70144ef7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/76bbfc56df7ded4eeff4643e64b5b3ae70144ef7",
+      "message": "Batch guarded workspace builds and parallelize source typechecks\n\nWalk all workspace build targets in topological closure order under one workspace lease and share file digests and verdicts across fresh checks via withIdentityScope (keying hashFiles on canonical resolved paths so traced reads and output identities share a single hash). Drop the scope before running any build recipe so downstream consumers see freshly rebuilt outputs. Keep traced recipes, dependency checks, and individual receipts for both --package and --all.\n\nSource-first typechecks run with --no-sort --workspace-concurrency=6.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T06:31:05Z"
+    },
+    {
+      "sha": "51bb1514f8da6b127ea92e8c5c2e08d87ca19c7e",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/51bb1514f8da6b127ea92e8c5c2e08d87ca19c7e",
+      "message": "Parallelize validation breadth cases and verify fresh CEK graphs once\n\nSchedule slow validation files first and size the local pool for the measured peak of a maximum-breadth fork. Keep all six scenarios isolated and retain the original seven-test entry point for the retained-DA corpus generator.\n\nConsume strict verification inside the synchronous builder before any mutable program buffers escape. Keep independent verification for supplied material. The material execution suite detects a second pass, a changed graph or witness order when a constant shares the context root, and acceptance of a mutated preimage.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T06:28:22Z"
+    },
+    {
+      "sha": "352bb108d0c4535f89a061a2fa838eccaef87a6d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/352bb108d0c4535f89a061a2fa838eccaef87a6d",
+      "message": "Merge pull request #1053 from Anastasia-Labs/agent-tooling/keep-what-helps\n\nKeep the agent tooling that helps, remove what gets in the way",
       "authorName": "colll78",
-      "authorDate": "2026-12-29T05:42:40Z"
+      "authorDate": "2026-12-30T06:20:43Z"
+    },
+    {
+      "sha": "17a8e476d9d03bd7d76cc39fc5b42ad9e1f14f35",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/17a8e476d9d03bd7d76cc39fc5b42ad9e1f14f35",
+      "message": "Plan static Walk redeemers and reuse verified transition deployments\n\nCompute Walk indices in ledger order and check the completed layout before signing. Keep delayed completion for unexpected layouts. Reuse closed class segments and the failed candidate without changing the fuel search.\n\nBind each transition loop to its own verified catalogue and key yield projections by the exact field preimages. Keep live reads and public verification on the transaction path.\n\nExercise both preimages independently in the routing suite to catch stale projections under the same proof. Extend the blueprint boundary suite to catch lost SDK identity or raw manifest metadata when fixtures reuse parsed blueprints.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T05:52:13Z"
+    },
+    {
+      "sha": "5fbdb93dc5c31ee0fb54913607d921f45cad31a0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5fbdb93dc5c31ee0fb54913607d921f45cad31a0",
+      "message": "perf(tests): speed up l1-follower, build-freshness, da-committee, shared pools, and rust test profiles",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T05:38:24Z"
     }
   ],
   "contributors": [
@@ -345,6 +345,18 @@
       "title": "Public submit ingress redesign: 5,000 TPS per node",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/870",
       "updated_at": "2026-11-30T13:29:10Z"
+    },
+    {
+      "number": 889,
+      "title": "Submit ingress P3 gate: 5,000 TPS with 20 % junk",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/889",
+      "updated_at": "2026-11-30T13:29:08Z"
+    },
+    {
+      "number": 884,
+      "title": "Submit ingress P2 gate: 5,000 TPS from 1,000+ source IPs",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/884",
+      "updated_at": "2026-11-30T13:29:07Z"
     }
   ],
   "releases": [],
@@ -555,7 +567,7 @@
     },
     {
       "week": 1798329600,
-      "total": 42
+      "total": 137
     }
   ]
 }
