@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-30T13:54:48.915Z",
+  "fetchedAt": "2026-12-31T14:08:30.402Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 121
+    "open_issues_count": 119
   },
   "languages": {
     "Aiken": 359544,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "4507576347529aedfc03627ee0c756f84d5330d7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4507576347529aedfc03627ee0c756f84d5330d7",
-      "message": "fix(mg-challenger): preserve resolved history fast path in createWatcherCatalogueReplayer",
+      "sha": "4d5aaad612edb31869cf6337d237605d3f6a1cf0",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4d5aaad612edb31869cf6337d237605d3f6a1cf0",
+      "message": "Let the push hook's tests pass on any Node version",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T10:27:25Z"
+      "authorDate": "2026-12-30T03:25:01Z"
     },
     {
-      "sha": "88799ec072577de9043566d25a41537ab108eef0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/88799ec072577de9043566d25a41537ab108eef0",
-      "message": "fix(verify-pr,journeys,bench): fix Node 24 test glob, sharded SIGTERM, intermediate sweeps, and PHAS memory",
+      "sha": "e9ddfe740f625481fcb252f099a6e7b3f69ec8a9",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e9ddfe740f625481fcb252f099a6e7b3f69ec8a9",
+      "message": "Use a Plutarch compiler that the binary cache publishes\n\nThe exporter jobs ran past their limits whenever they started without a\nGitHub cache. GHC 9.6.6 on nixpkgs 24.11 is in no binary cache the flake\nnames, so each cold run compiled GHC from source: 45 to 57 minutes of a\n75 or 90 minute limit. A cancelled job saves no cache, so tx-validation\nstayed without one and every new pull request started cold again.\n\nhaskell.nix's CI publishes GHC 9.6.7 on nixpkgs 25.11 to cache.iog.io, and\nthe flake's overlays do not change that derivation, so it is downloaded.\n\nDrop cache.ml42.de from the flake: it no longer answers, and its timeouts\ncost each cold run over a minute.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T09:38:03Z"
+      "authorDate": "2026-12-30T02:58:01Z"
     },
     {
-      "sha": "33059fe4e3f2c5dd2310dc485a14a51e2495e87e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/33059fe4e3f2c5dd2310dc485a14a51e2495e87e",
-      "message": "chore(test,bench): unify VERIFY_PR_BENCH metric schema and shared vitest helpers",
+      "sha": "a080aef4310b68d14c38c292f76e79dfbf52d34b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a080aef4310b68d14c38c292f76e79dfbf52d34b",
+      "message": "Use a Plutarch compiler that the binary cache publishes\n\nThe exporter jobs ran past their limits whenever they started without a\nGitHub cache. GHC 9.6.6 on nixpkgs 24.11 is in no binary cache the flake\nnames, so each cold run compiled GHC from source: 45 to 57 minutes of a\n75 or 90 minute limit. A cancelled job saves no cache, so tx-validation\nstayed without one and every new pull request started cold again.\n\nhaskell.nix's CI publishes GHC 9.6.7 on nixpkgs 25.11 to cache.iog.io, and\nthe flake's overlays do not change that derivation, so it is downloaded.\n\nDrop cache.ml42.de from the flake: it no longer answers, and its timeouts\ncost each cold run over a minute.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T09:27:17Z"
+      "authorDate": "2026-12-30T02:58:01Z"
     },
     {
-      "sha": "0073aa407e99cc2869d47d23455ca536ee697568",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0073aa407e99cc2869d47d23455ca536ee697568",
-      "message": "Finalize resumed watcher journeys and isolate devnet shards and test workers\n\nBind the journey mode before starting, reject projected-invalid withdrawals, and fingerprint snapshot producers. Stop shard boots before teardown and allocate separate ports for each worktree offset.\n\nRestore rejection reporting in shared forks, run shard tests in the standard suite, and track SQLite replay restarts without epoch queries.",
+      "sha": "457f08dd2620ade795ca4139e87a45abf091069a",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/457f08dd2620ade795ca4139e87a45abf091069a",
+      "message": "Say when the fault-proof checklist alone is the answer",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T09:15:09Z"
+      "authorDate": "2026-12-30T02:19:20Z"
     },
     {
-      "sha": "d9f8806cc93c43e1be3b400964125b8355c8a3e2",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d9f8806cc93c43e1be3b400964125b8355c8a3e2",
-      "message": "fix(fault-proofs): fit Walks across Data boundaries and report validation costs\n\nKeep proven ceilings with their bounded cursors and distinguish the next Data operation before reusing a failed probe. Recover the 283rd tick on the 836-item list.\n\nSeparate signed publication tests from ledger fixtures, exercise both writeBits threads, reset recorder history, and share boundary sizing. Report native throughput, replay costs and process memory with the existing performance gates.",
+      "sha": "b08fb402f43718cc544b430a6141158a2e088d64",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b08fb402f43718cc544b430a6141158a2e088d64",
+      "message": "Leave the push hook's tests room beside its type checks",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T09:12:04Z"
+      "authorDate": "2026-12-30T02:17:44Z"
     },
     {
-      "sha": "0bd49d5e735762c7e8d444814db2bf9e2aa14d90",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0bd49d5e735762c7e8d444814db2bf9e2aa14d90",
-      "message": "Share emulator snapshots and report verified projection, MPF and sequencer benchmarks\n\nRemove unused fork sizing, journal options and replay branches. Validate SQLite reads and native transaction round trips, isolate Phase A timings, and emit workload metrics before enforcing performance limits.",
+      "sha": "01181b4a71ed0779a4c05afa04fbb93f143a7758",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/01181b4a71ed0779a4c05afa04fbb93f143a7758",
+      "message": "Keep the push hook under the two minutes an agent's shell waits\n\nLint runs beside the type checks and tests instead of before them, and the hook stops after 100 seconds.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T09:04:14Z"
+      "authorDate": "2026-12-30T02:12:33Z"
     },
     {
-      "sha": "3a02ad59c9e43427d0bcc4eb0feeda26e2455801",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3a02ad59c9e43427d0bcc4eb0feeda26e2455801",
-      "message": "fix(harness,ci): harden verify-pr, contrib build, test-support, and CI pipelines",
+      "sha": "a3f5b7679aa228a0c16fd157f149d194191e2667",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a3f5b7679aa228a0c16fd157f149d194191e2667",
+      "message": "State the push hook's three-minute limit",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T09:02:28Z"
+      "authorDate": "2026-12-30T02:05:39Z"
     },
     {
-      "sha": "27e2c8d1b447c69fff79ff6ec80721f2de55ec31",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/27e2c8d1b447c69fff79ff6ec80721f2de55ec31",
-      "message": "fix(fault-proofs): assign distinct txHashes with outputIndex 0 to directly placed plain reference scripts\n\nReal single-script plain reference publications place each script at outputIndex 0 (1-byte CBOR 0x00). Sharing a single txHash with incrementing outputIndex >= 24 caused CBOR reference-input encoding to grow by 1 byte (0x18 <idx>), pushing four inline-cap boundary tests to 15,873 bytes instead of 15,872 bytes.",
+      "sha": "1f695c5cb0c9fc2268dfdcde799359b94555eaec",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1f695c5cb0c9fc2268dfdcde799359b94555eaec",
+      "message": "Run the smaller suites of a push first",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T08:24:12Z"
+      "authorDate": "2026-12-30T02:05:28Z"
     },
     {
-      "sha": "6e4bda909ae0e5c33207ba318335d2ebb56f2c25",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6e4bda909ae0e5c33207ba318335d2ebb56f2c25",
-      "message": "perf(contrib): parallelize build-freshness lanes and run real-tsup tracer probes on minimal fixture",
+      "sha": "06e3dbe233ea89d5e0fe0a36b991471233d48d35",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/06e3dbe233ea89d5e0fe0a36b991471233d48d35",
+      "message": "Name two devnet surprises in the skill",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T06:37:56Z"
+      "authorDate": "2026-12-30T02:04:05Z"
     },
     {
-      "sha": "2595c118844ddc5b994f5cd0d0c23b1f9f8b823b",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/2595c118844ddc5b994f5cd0d0c23b1f9f8b823b",
-      "message": "perf(verify-pr): budget validation at 2.25 GiB/fork and reuse fresh midgard-export in devnet worktree",
+      "sha": "09e2cf51b07347cff45193accc790c867a2d0c32",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/09e2cf51b07347cff45193accc790c867a2d0c32",
+      "message": "State the fault journey's real default family and how to stop the chain",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T06:33:25Z"
+      "authorDate": "2026-12-30T02:02:49Z"
     },
     {
-      "sha": "76bbfc56df7ded4eeff4643e64b5b3ae70144ef7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/76bbfc56df7ded4eeff4643e64b5b3ae70144ef7",
-      "message": "Batch guarded workspace builds and parallelize source typechecks\n\nWalk all workspace build targets in topological closure order under one workspace lease and share file digests and verdicts across fresh checks via withIdentityScope (keying hashFiles on canonical resolved paths so traced reads and output identities share a single hash). Drop the scope before running any build recipe so downstream consumers see freshly rebuilt outputs. Keep traced recipes, dependency checks, and individual receipts for both --package and --all.\n\nSource-first typechecks run with --no-sort --workspace-concurrency=6.",
+      "sha": "c1b057cf7a2e089e7345117b8e72da7a69625bc3",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c1b057cf7a2e089e7345117b8e72da7a69625bc3",
+      "message": "Correct two steps of the fault-proof family skill",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T06:31:05Z"
+      "authorDate": "2026-12-30T02:00:25Z"
     },
     {
-      "sha": "51bb1514f8da6b127ea92e8c5c2e08d87ca19c7e",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/51bb1514f8da6b127ea92e8c5c2e08d87ca19c7e",
-      "message": "Parallelize validation breadth cases and verify fresh CEK graphs once\n\nSchedule slow validation files first and size the local pool for the measured peak of a maximum-breadth fork. Keep all six scenarios isolated and retain the original seven-test entry point for the retained-DA corpus generator.\n\nConsume strict verification inside the synchronous builder before any mutable program buffers escape. Keep independent verification for supplied material. The material execution suite detects a second pass, a changed graph or witness order when a constant shares the context root, and acceptance of a mutated preimage.",
+      "sha": "5af5b04346e2dac74332ee64d4e5e660b4d50af7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5af5b04346e2dac74332ee64d4e5e660b4d50af7",
+      "message": "Name the fix instead of compiling contracts, and accept a commit in ci-status\n\nA one-file test compiled every contract when no blueprint matched, which looked like a hang. It now says which command to run. ci-status takes a commit as well as a pull request or branch. The push hook runs type checks beside the tests, since they read only source.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T06:28:22Z"
+      "authorDate": "2026-12-30T01:59:00Z"
     },
     {
-      "sha": "352bb108d0c4535f89a061a2fa838eccaef87a6d",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/352bb108d0c4535f89a061a2fa838eccaef87a6d",
-      "message": "Merge pull request #1053 from Anastasia-Labs/agent-tooling/keep-what-helps\n\nKeep the agent tooling that helps, remove what gets in the way",
-      "authorName": "colll78",
-      "authorDate": "2026-12-30T06:20:43Z"
+      "sha": "3a5a51f009ddb1309d380f79553d2a3c8625e9c6",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3a5a51f009ddb1309d380f79553d2a3c8625e9c6",
+      "message": "Spend the push hook's time on the packages the push edits\n\nReplaying past pushes, most of the time went to dependent packages and to contract tests that cannot finish in the time a push may wait. Most failures CI found were in a package the push had edited. Those packages now come first, dependents get a type check with the time that is left, and the limit is 3 minutes. The contract tests and a self-test made of real builds are left to CI.",
+      "authorName": "Philip DiSarro",
+      "authorDate": "2026-12-30T01:51:46Z"
     },
     {
-      "sha": "17a8e476d9d03bd7d76cc39fc5b42ad9e1f14f35",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/17a8e476d9d03bd7d76cc39fc5b42ad9e1f14f35",
-      "message": "Plan static Walk redeemers and reuse verified transition deployments\n\nCompute Walk indices in ledger order and check the completed layout before signing. Keep delayed completion for unexpected layouts. Reuse closed class segments and the failed candidate without changing the fuel search.\n\nBind each transition loop to its own verified catalogue and key yield projections by the exact field preimages. Keep live reads and public verification on the transaction path.\n\nExercise both preimages independently in the routing suite to catch stale projections under the same proof. Extend the blueprint boundary suite to catch lost SDK identity or raw manifest metadata when fixtures reuse parsed blueprints.",
+      "sha": "e9634e0ac3efafcefea2c837ddaebc5b9d6f27eb",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e9634e0ac3efafcefea2c837ddaebc5b9d6f27eb",
+      "message": "Skip the real-build test where only midgard-core is installed\n\nRepo Tools CI installs midgard-core alone, but the test also builds midgard-validation. Midgard Node CI installs both and still requires the test.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T05:52:13Z"
+      "authorDate": "2026-12-30T01:25:37Z"
     },
     {
-      "sha": "5fbdb93dc5c31ee0fb54913607d921f45cad31a0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5fbdb93dc5c31ee0fb54913607d921f45cad31a0",
-      "message": "perf(tests): speed up l1-follower, build-freshness, da-committee, shared pools, and rust test profiles",
+      "sha": "d1e7f68109117a62f8d3da750e7bb4d84a465259",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d1e7f68109117a62f8d3da750e7bb4d84a465259",
+      "message": "Fix what the second review of the push hook and build check found\n\nEditing a file in demo/scripts ran a test that needs a built blueprint and blocked the push without one. An uncommitted note under demo turned a real failure into a warning. A file that does not parse hid the formatting findings beside it. One skill's header was not valid YAML, which the skill check now refuses. Go builds go stale when the Go settings change, and any build when a tsup configuration appears at the repository root.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T05:38:24Z"
+      "authorDate": "2026-12-30T00:47:19Z"
     }
   ],
   "contributors": [
@@ -357,6 +357,18 @@
       "title": "Submit ingress P2 gate: 5,000 TPS from 1,000+ source IPs",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/884",
       "updated_at": "2026-11-30T13:29:07Z"
+    },
+    {
+      "number": 877,
+      "title": "Submit ingress P1 gate: flat admission rate and measurement M1",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/877",
+      "updated_at": "2026-11-30T13:29:05Z"
+    },
+    {
+      "number": 82,
+      "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
+      "updated_at": "2026-11-21T23:25:06Z"
     }
   ],
   "releases": [],
@@ -567,7 +579,7 @@
     },
     {
       "week": 1798329600,
-      "total": 137
+      "total": 115
     }
   ]
 }
