@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-31T14:08:30.402Z",
+  "fetchedAt": "2027-01-01T14:45:13.572Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 119
+    "open_issues_count": 120
   },
   "languages": {
     "Aiken": 359544,
@@ -17,109 +17,109 @@
   },
   "commits": [
     {
-      "sha": "4d5aaad612edb31869cf6337d237605d3f6a1cf0",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/4d5aaad612edb31869cf6337d237605d3f6a1cf0",
-      "message": "Let the push hook's tests pass on any Node version",
+      "sha": "d185c9f9c2ea3d42115ce5635856edb457c34146",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d185c9f9c2ea3d42115ce5635856edb457c34146",
+      "message": "Build the live transaction cases under a real fee schedule",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T03:25:01Z"
+      "authorDate": "2027-01-01T02:57:37Z"
     },
     {
-      "sha": "e9ddfe740f625481fcb252f099a6e7b3f69ec8a9",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e9ddfe740f625481fcb252f099a6e7b3f69ec8a9",
-      "message": "Use a Plutarch compiler that the binary cache publishes\n\nThe exporter jobs ran past their limits whenever they started without a\nGitHub cache. GHC 9.6.6 on nixpkgs 24.11 is in no binary cache the flake\nnames, so each cold run compiled GHC from source: 45 to 57 minutes of a\n75 or 90 minute limit. A cancelled job saves no cache, so tx-validation\nstayed without one and every new pull request started cold again.\n\nhaskell.nix's CI publishes GHC 9.6.7 on nixpkgs 25.11 to cache.iog.io, and\nthe flake's overlays do not change that derivation, so it is downloaded.\n\nDrop cache.ml42.de from the flake: it no longer answers, and its timeouts\ncost each cold run over a minute.",
+      "sha": "3f144bd64e81557ff52826c9d466f935131b1aa4",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3f144bd64e81557ff52826c9d466f935131b1aa4",
+      "message": "Judge L1 outputs and transactions by their exact bytes\n\nThe follower re-encoded outputs in canonical CBOR, which puts shorter map\nkeys first. On-chain payload hashes commit to the original order, so a\nwithdrawal of two tokens with names of different lengths no longer matched\nits L1 history and the watcher left an honest block unjudged.\n\nSnapshot admission also hashed a re-encoded transaction body. The ledger\naccepts zero-padded big integers that the re-encoding changes, so one such\ndatum in a captured transaction stopped classification.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:58:01Z"
+      "authorDate": "2027-01-01T01:28:42Z"
     },
     {
-      "sha": "a080aef4310b68d14c38c292f76e79dfbf52d34b",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a080aef4310b68d14c38c292f76e79dfbf52d34b",
-      "message": "Use a Plutarch compiler that the binary cache publishes\n\nThe exporter jobs ran past their limits whenever they started without a\nGitHub cache. GHC 9.6.6 on nixpkgs 24.11 is in no binary cache the flake\nnames, so each cold run compiled GHC from source: 45 to 57 minutes of a\n75 or 90 minute limit. A cancelled job saves no cache, so tx-validation\nstayed without one and every new pull request started cold again.\n\nhaskell.nix's CI publishes GHC 9.6.7 on nixpkgs 25.11 to cache.iog.io, and\nthe flake's overlays do not change that derivation, so it is downloaded.\n\nDrop cache.ml42.de from the flake: it no longer answers, and its timeouts\ncost each cold run over a minute.",
+      "sha": "6a255fec1790e3053fe48b9aba0d44d889b83602",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/6a255fec1790e3053fe48b9aba0d44d889b83602",
+      "message": "Read the isolated chain's slot coefficient in the publication test",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:58:01Z"
+      "authorDate": "2027-01-01T01:28:36Z"
     },
     {
-      "sha": "457f08dd2620ade795ca4139e87a45abf091069a",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/457f08dd2620ade795ca4139e87a45abf091069a",
-      "message": "Say when the fault-proof checklist alone is the answer",
+      "sha": "a3da4fb3f506ea55b11ea8faf98438935da0b03d",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a3da4fb3f506ea55b11ea8faf98438935da0b03d",
+      "message": "Fix the off-chain library's ambiguous script version",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:19:20Z"
+      "authorDate": "2027-01-01T01:28:36Z"
     },
     {
-      "sha": "b08fb402f43718cc544b430a6141158a2e088d64",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b08fb402f43718cc544b430a6141158a2e088d64",
-      "message": "Leave the push hook's tests room beside its type checks",
+      "sha": "eeeefa31d64ded38d6da39daa2debced880dec6b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/eeeefa31d64ded38d6da39daa2debced880dec6b",
+      "message": "Remove dead code from tooling, docs site and the off-chain library",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:17:44Z"
+      "authorDate": "2026-12-31T18:42:43Z"
     },
     {
-      "sha": "01181b4a71ed0779a4c05afa04fbb93f143a7758",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/01181b4a71ed0779a4c05afa04fbb93f143a7758",
-      "message": "Keep the push hook under the two minutes an agent's shell waits\n\nLint runs beside the type checks and tests instead of before them, and the hook stops after 100 seconds.",
+      "sha": "0d7dd260e005711f8ea37a2ab84eae6afd6c2e7b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/0d7dd260e005711f8ea37a2ab84eae6afd6c2e7b",
+      "message": "Remove dead and duplicate code from the demo workspace\n\nDeletes unreachable code, wrappers that only forward, checks an earlier check\nin the same path already makes, tests that repeat another test or cannot fail,\nand comments that restate the code. Copies of one helper become one helper.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:12:33Z"
+      "authorDate": "2026-12-31T18:38:56Z"
     },
     {
-      "sha": "a3f5b7679aa228a0c16fd157f149d194191e2667",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/a3f5b7679aa228a0c16fd157f149d194191e2667",
-      "message": "State the push hook's three-minute limit",
+      "sha": "3e88b2d4b0173b9de32edbbf726ff25d1058c5c7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3e88b2d4b0173b9de32edbbf726ff25d1058c5c7",
+      "message": "Remove dead code from the native Rust and Go crates\n\nDeletes unused functions, repeated helpers and comments that restate the code.\nEncodings, storage formats and exported entry points are unchanged.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:05:39Z"
+      "authorDate": "2026-12-31T18:38:56Z"
     },
     {
-      "sha": "1f695c5cb0c9fc2268dfdcde799359b94555eaec",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/1f695c5cb0c9fc2268dfdcde799359b94555eaec",
-      "message": "Run the smaller suites of a push first",
+      "sha": "c6e710a2dd847fcbb877329d3c1e61aef811b86b",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c6e710a2dd847fcbb877329d3c1e61aef811b86b",
+      "message": "Remove dead and duplicate Plutarch code and tests\n\nDeletes definitions no script or exporter uses, fixtures and models kept in\nseveral copies, and comments that restate the code. The exported blueprint is\nbyte-identical. The tests that go covered only the deleted definitions.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:05:28Z"
+      "authorDate": "2026-12-31T18:38:55Z"
     },
     {
-      "sha": "06e3dbe233ea89d5e0fe0a36b991471233d48d35",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/06e3dbe233ea89d5e0fe0a36b991471233d48d35",
-      "message": "Name two devnet surprises in the skill",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:04:05Z"
+      "sha": "3545b9012e16004cdf48315ef4eb28ce8d4d6fa2",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3545b9012e16004cdf48315ef4eb28ce8d4d6fa2",
+      "message": "Merge pull request #1057 from Anastasia-Labs/fix/watcher-dispute-completion\n\nKeep the watcher running after it wins an execution dispute",
+      "authorName": "colll78",
+      "authorDate": "2026-12-31T16:40:07Z"
     },
     {
-      "sha": "09e2cf51b07347cff45193accc790c867a2d0c32",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/09e2cf51b07347cff45193accc790c867a2d0c32",
-      "message": "State the fault journey's real default family and how to stop the chain",
+      "sha": "b429cbf1806e47b8a0e825a057bf2f33ddf2c578",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/b429cbf1806e47b8a0e825a057bf2f33ddf2c578",
+      "message": "Run the fraud-proof journeys at the public fee schedule\n\nThe devnet journeys deployed with free L2 transactions. They now use the fees\nof the public Preprod configuration, which needed three fixture corrections:\n\n- A withdrawal journey picks only outputs that hold nothing but ADA, the only\n  ones its withdrawal can name.\n- The forced transaction marked valid spends an input. Forced intake refuses\n  one without inputs, so that journey could not start.\n- The transaction whose mint field is replaced pays for the bytes added.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:02:49Z"
+      "authorDate": "2026-12-31T16:05:47Z"
     },
     {
-      "sha": "c1b057cf7a2e089e7345117b8e72da7a69625bc3",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/c1b057cf7a2e089e7345117b8e72da7a69625bc3",
-      "message": "Correct two steps of the fault-proof family skill",
+      "sha": "77d7d559a17a921e92a7e6092889163ee9b7c0f7",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/77d7d559a17a921e92a7e6092889163ee9b7c0f7",
+      "message": "Accept a devnet whose first block is at slot 0\n\nThe chain-sync recorder put the origin at slot 0, so a first block at slot 0\nwas out of order, and a rollback to the origin kept that block as known\nhistory. The origin is now before every slot.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T02:00:25Z"
+      "authorDate": "2026-12-31T16:05:47Z"
     },
     {
-      "sha": "5af5b04346e2dac74332ee64d4e5e660b4d50af7",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/5af5b04346e2dac74332ee64d4e5e660b4d50af7",
-      "message": "Name the fix instead of compiling contracts, and accept a commit in ci-status\n\nA one-file test compiled every contract when no blueprint matched, which looked like a hang. It now says which command to run. ci-status takes a commit as well as a pull request or branch. The push hook runs type checks beside the tests, since they read only source.",
+      "sha": "20828f1f4e86a763a3bc965b80e86a434b7f8ae6",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/20828f1f4e86a763a3bc965b80e86a434b7f8ae6",
+      "message": "Read a finished execution dispute at the steps its thread visits\n\nThe watcher checks a finished proof against the deployment before it moves on.\nFor an execution dispute that check took every script the dispute publishes as\na computation-thread step. There are more of them than a thread may have, so\nthe check threw: the watcher stopped after winning a dispute, and a restart\nfound the same finished proof and stopped again.\n\nThe deployment binding now gives the dispute its three steps itself (opener,\nsource and case), so the live workflow and the finished read take the same\nones and the workflow no longer replaces them.",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T01:59:00Z"
+      "authorDate": "2026-12-31T16:05:47Z"
     },
     {
-      "sha": "3a5a51f009ddb1309d380f79553d2a3c8625e9c6",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/3a5a51f009ddb1309d380f79553d2a3c8625e9c6",
-      "message": "Spend the push hook's time on the packages the push edits\n\nReplaying past pushes, most of the time went to dependent packages and to contract tests that cannot finish in the time a push may wait. Most failures CI found were in a package the push had edited. Those packages now come first, dependents get a type check with the time that is left, and the limit is 3 minutes. The contract tests and a self-test made of real builds are left to CI.",
-      "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T01:51:46Z"
+      "sha": "374e4414677b79fbe7c978e12b09fc8e713f2b6c",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/374e4414677b79fbe7c978e12b09fc8e713f2b6c",
+      "message": "Merge pull request #1056 from Anastasia-Labs/perf/less-repeated-work\n\nDo less repeated work in validation, block replay, settlement and deployment checks",
+      "authorName": "colll78",
+      "authorDate": "2026-12-30T23:27:54Z"
     },
     {
-      "sha": "e9634e0ac3efafcefea2c837ddaebc5b9d6f27eb",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/e9634e0ac3efafcefea2c837ddaebc5b9d6f27eb",
-      "message": "Skip the real-build test where only midgard-core is installed\n\nRepo Tools CI installs midgard-core alone, but the test also builds midgard-validation. Midgard Node CI installs both and still requires the test.",
+      "sha": "93076fd5f22b08a839153eac34cc1bed111a8065",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/93076fd5f22b08a839153eac34cc1bed111a8065",
+      "message": "Drop an unreachable tranche check, a slot formula copy and repeated hash vectors",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T01:25:37Z"
+      "authorDate": "2026-12-30T18:14:12Z"
     },
     {
-      "sha": "d1e7f68109117a62f8d3da750e7bb4d84a465259",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/d1e7f68109117a62f8d3da750e7bb4d84a465259",
-      "message": "Fix what the second review of the push hook and build check found\n\nEditing a file in demo/scripts ran a test that needs a built blueprint and blocked the push without one. An uncommitted note under demo turned a real failure into a warning. A file that does not parse hid the formatting findings beside it. One skill's header was not valid YAML, which the skill check now refuses. Go builds go stale when the Go settings change, and any build when a tsup configuration appears at the repository root.",
+      "sha": "13281dfe6fca7b19949d16c63bcf6ca3e397fcec",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/commit/13281dfe6fca7b19949d16c63bcf6ca3e397fcec",
+      "message": "Open event history orders through one function",
       "authorName": "Philip DiSarro",
-      "authorDate": "2026-12-30T00:47:19Z"
+      "authorDate": "2026-12-30T18:14:10Z"
     }
   ],
   "contributors": [
@@ -363,12 +363,6 @@
       "title": "Submit ingress P1 gate: flat admission rate and measurement M1",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/877",
       "updated_at": "2026-11-30T13:29:05Z"
-    },
-    {
-      "number": 82,
-      "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
-      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
-      "updated_at": "2026-11-21T23:25:06Z"
     }
   ],
   "releases": [],
@@ -579,7 +573,7 @@
     },
     {
       "week": 1798329600,
-      "total": 115
+      "total": 198
     }
   ]
 }
