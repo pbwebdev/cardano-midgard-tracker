@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2027-01-01T14:45:13.572Z",
+  "fetchedAt": "2027-01-02T13:19:07.215Z",
   "scope": "all-branches",
   "repo": {
     "stargazers_count": 27,
     "forks_count": 11,
-    "open_issues_count": 120
+    "open_issues_count": 119
   },
   "languages": {
     "Aiken": 359544,
@@ -363,6 +363,12 @@
       "title": "Submit ingress P1 gate: flat admission rate and measurement M1",
       "html_url": "https://github.com/Anastasia-Labs/midgard/issues/877",
       "updated_at": "2026-11-30T13:29:05Z"
+    },
+    {
+      "number": 82,
+      "title": "Utilize Merkelized Validator for Fetching Hub Oracle Datum",
+      "html_url": "https://github.com/Anastasia-Labs/midgard/issues/82",
+      "updated_at": "2026-11-21T23:25:06Z"
     }
   ],
   "releases": [],
